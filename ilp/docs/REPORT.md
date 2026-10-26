@@ -1,7 +1,7 @@
 # rePoSt manual mode — integration, exact planning, and findings
 
 Everything here is reproduced by `python prove.py`, which re-derives each result and prints PASS
-or FAIL. **Last run: 37/37 checks passed in 131 seconds.**
+or FAIL. **Last run: 41/41 checks passed in 215 seconds.**
 
 ---
 
@@ -184,6 +184,24 @@ The word *minimum* is earned by the A* bound being **consistent**, not merely ad
 optimal assignment for a successor state, extended by the pair just moved, is an assignment for
 the current state, so `h(s) <= ceil(hops/2) + h(s') <= rot + h(s')`. That is what licenses
 stopping when the goal is first popped.
+
+### Deriving once and replaying
+
+The same operation recurs, so `morph/oplib.py` records each derived choreography and replays it
+(0.012 s instead of ~100 s). Two things make this sound:
+
+- **Translation is a symmetry only when dz is EVEN.** FCC keeps two neighbour tables by z
+  parity. Measured: shifts (5,0,0), (0,3,0), (-2,7,0), (0,0,2), (0,0,-4) all reproduce the costs
+  [12,13,14,15]; (0,0,1) and (0,0,3) give [11,12,13]. Keys canonicalise with an even dz.
+- **Every replay is re-verified** against the rotation rule in the structure it lands in.
+
+Optimality needs the stricter key. Keying on a window around the two rings hits more often, but
+a corridor can leave the window, so the replay is legal without being minimal. Keying on the
+whole translated occupancy makes a hit the same problem up to a lattice symmetry, and optimality
+carries over. Over the nine transfers: 9 derivations without a library, **7** with the strict key
+(optimality kept), 6 with the loose one (optimality not claimed). The loose key buys one
+derivation out of nine and costs the guarantee, so the strict key is the default.
+`configBehindLine`, being byte-identical to `configTwoSrcTwoDst`, replays in full: 110 s to 0 s.
 
 **What is not claimed:** optimality is per operation. The order of operations and the pairing of
 sources to build cells are chosen for feasibility, not searched, so the totals are sums of

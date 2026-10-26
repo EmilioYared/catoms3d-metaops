@@ -156,6 +156,7 @@ class Transfer:
     seconds: float = 0.0
     feasible: bool = True
     reason: str = ""
+    replayed: bool = False               #: came from the operation library, not a fresh search
 
     def verify(self, base_occ: Set[Cell]) -> Tuple[bool, str]:
         """Replay the choreography against the rotation rule and the connectivity rule.
@@ -354,8 +355,12 @@ class Operations:
 
 
 def plan_configuration(initial_mms, target_mms, sources, build_cells,
-                       budget_s: float = 420.0, verbose: bool = True) -> Optional[Operations]:
+                       budget_s: float = 420.0, verbose: bool = True,
+                       library=None) -> Optional[Operations]:
     """Derive the catom choreography for a whole reconfiguration.
+
+    Pass a `morph.oplib.Library` as `library` to derive each distinct operation once and
+    replay it thereafter; replays are re-verified against the rotation rule before use.
 
     `sources` and `build_cells` come from the meta-module planner. Sources are dismantled in
     peel order (outside in, so no source is ever stranded) and build cells filled in build
@@ -391,7 +396,11 @@ def plan_configuration(initial_mms, target_mms, sources, build_cells,
         ring, site = repost.catoms_of(src_mm), repost.catoms_of(bld_mm)
         if verbose:
             print(f"   {src_mm} -> {bld_mm}: planning 10 catoms ...", flush=True)
-        t = plan_transfer(occ, ring, site, budget_s=budget_s)
+        if library is not None:
+            from .oplib import plan_transfer_cached
+            t = plan_transfer_cached(library, occ, ring, site, budget_s=budget_s)
+        else:
+            t = plan_transfer(occ, ring, site, budget_s=budget_s)
         if not t.feasible:
             if verbose:
                 print(f"   {src_mm} -> {bld_mm}: {t.reason}")
@@ -400,7 +409,8 @@ def plan_configuration(initial_mms, target_mms, sources, build_cells,
         occ = (occ - ring) | site
         if verbose:
             mark = "proven minimum" if t.proven_optimal else f"bound {t.lower_bound}"
-            print(f"   {src_mm} -> {bld_mm}: {t.rotations} rotations ({mark}), {t.seconds:.1f}s")
+            how = "replayed from the library" if t.seconds == 0.0 else f"{t.seconds:.1f}s"
+            print(f"   {src_mm} -> {bld_mm}: {t.rotations} rotations ({mark}), {how}")
     return ops
 
 

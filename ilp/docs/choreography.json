@@ -9,7 +9,7 @@
     "all_proven": true,
     "replay_ok": true,
     "shape_ok": true,
-    "seconds": 98.0,
+    "seconds": 101.0,
     "transfers": [
       {
         "source": [
@@ -26,7 +26,7 @@
         "initial_bound": 70,
         "proven": true,
         "states": 3304,
-        "seconds": 98.0,
+        "seconds": 101.0,
         "legs": [
           {
             "from": [
@@ -172,7 +172,7 @@
     "all_proven": true,
     "replay_ok": true,
     "shape_ok": true,
-    "seconds": 137.8,
+    "seconds": 142.7,
     "transfers": [
       {
         "source": [
@@ -189,7 +189,7 @@
         "initial_bound": 90,
         "proven": true,
         "states": 917,
-        "seconds": 39.2,
+        "seconds": 42.2,
         "legs": [
           {
             "from": [
@@ -338,7 +338,7 @@
         "initial_bound": 80,
         "proven": true,
         "states": 2345,
-        "seconds": 98.6,
+        "seconds": 100.4,
         "legs": [
           {
             "from": [
@@ -484,7 +484,7 @@
     "all_proven": true,
     "replay_ok": true,
     "shape_ok": true,
-    "seconds": 284.6,
+    "seconds": 285.5,
     "transfers": [
       {
         "source": [
@@ -501,7 +501,7 @@
         "initial_bound": 70,
         "proven": true,
         "states": 3304,
-        "seconds": 156.3,
+        "seconds": 162.4,
         "legs": [
           {
             "from": [
@@ -650,7 +650,7 @@
         "initial_bound": 70,
         "proven": true,
         "states": 2305,
-        "seconds": 128.2,
+        "seconds": 123.1,
         "legs": [
           {
             "from": [
@@ -796,7 +796,7 @@
     "all_proven": true,
     "replay_ok": true,
     "shape_ok": true,
-    "seconds": 112.0,
+    "seconds": 109.6,
     "transfers": [
       {
         "source": [
@@ -813,7 +813,7 @@
         "initial_bound": 70,
         "proven": true,
         "states": 915,
-        "seconds": 35.2,
+        "seconds": 33.7,
         "legs": [
           {
             "from": [
@@ -962,7 +962,7 @@
         "initial_bound": 50,
         "proven": true,
         "states": 2256,
-        "seconds": 76.7,
+        "seconds": 75.8,
         "legs": [
           {
             "from": [
@@ -1108,7 +1108,7 @@
     "all_proven": true,
     "replay_ok": true,
     "shape_ok": true,
-    "seconds": 108.0,
+    "seconds": 0.1,
     "transfers": [
       {
         "source": [
@@ -1124,8 +1124,8 @@
         "rotations": 148,
         "initial_bound": 70,
         "proven": true,
-        "states": 915,
-        "seconds": 33.3,
+        "states": 0,
+        "seconds": 0.0,
         "legs": [
           {
             "from": [
@@ -1273,8 +1273,8 @@
         "rotations": 108,
         "initial_bound": 50,
         "proven": true,
-        "states": 2256,
-        "seconds": 74.6,
+        "states": 0,
+        "seconds": 0.0,
         "legs": [
           {
             "from": [

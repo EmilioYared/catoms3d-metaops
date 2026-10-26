@@ -363,6 +363,54 @@ def section_choreography(quick: bool) -> None:
               moved == repost.catoms_of(src_mm) and landed == repost.catoms_of(bld_mm),
               f"{len(moved)} vacated, {len(landed)} filled")
 
+    # The operation library replays a recorded choreography instead of re-deriving it. That is
+    # only sound because translation by an EVEN dz is a lattice symmetry and an odd one is not
+    # -- the FCC neighbourhood depends on the parity of z. If that ever stopped holding, the
+    # library would quietly return choreographies for the wrong geometry.
+    from morph import oplib
+    import tempfile
+
+    occ0 = set()
+    for m in given.initial:
+        occ0 |= repost.catoms_of(m)
+    ring0, site0 = repost.catoms_of((1, 0, 0)), repost.catoms_of((-1, 0, 3))
+
+    def shift(cells, d):
+        return {(c[0] + d[0], c[1] + d[1], c[2] + d[2]) for c in cells}
+
+    mover = next((c for c in sorted(ring0)
+                  if mm_ops._rotation_paths(c, occ0 - {c}, set(site0))), None)
+
+    def costs(d):
+        m = (mover[0] + d[0], mover[1] + d[1], mover[2] + d[2])
+        paths = mm_ops._rotation_paths(m, shift(occ0, d) - {m}, shift(site0, d))
+        return sorted(len(q) - 1 for q in paths.values())
+
+    base = costs((0, 0, 0))
+    even_ok = all(costs(d) == base for d in [(5, 0, 0), (0, 3, 0), (-2, 7, 0), (0, 0, 2), (0, 0, -4)])
+    odd_differs = any(costs(d) != base for d in [(0, 0, 1), (0, 0, 3)])
+    check("translation by an even dz is a symmetry of the lattice", even_ok,
+          f"costs {base} reproduced under five shifts")
+    check("translation by an ODD dz is not -- the library must not treat it as one",
+          odd_differs, f"even-dz costs {base}, odd-dz costs {costs((0, 0, 1))}")
+
+    with tempfile.TemporaryDirectory() as td:
+        lib = oplib.Library(path=Path(td) / "lib.json", scope="full")
+        lib.entries = {}
+        a = oplib.plan_transfer_cached(lib, occ0, ring0, site0, budget_s=60 if quick else 600)
+        if a.feasible:
+            b = oplib.plan_transfer_cached(lib, shift(occ0, (7, 2, 4)), shift(ring0, (7, 2, 4)),
+                                           shift(site0, (7, 2, 4)), budget_s=5)
+            check("a recorded operation replays into a shifted copy, still proven minimal",
+                  b.replayed and b.proven_optimal and b.rotations == a.rotations,
+                  f"{a.rotations} rotations derived, {b.rotations} replayed")
+            h0 = lib.hits
+            far = occ0 | repost.catoms_of((0, 0, 9))
+            oplib.plan_transfer_cached(lib, far, ring0, site0, budget_s=1)
+            check("a structure that differs anywhere is re-derived, not replayed",
+                  lib.hits == h0,
+                  "full-scope keys cover the whole occupancy, so optimality is never assumed")
+
     # The remaining configurations are expensive to re-derive; check the recorded run instead.
     rec = ILP / "docs" / "choreography.json"
     if rec.exists():

@@ -20,13 +20,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from morph import mm, mm_ops                                        # noqa: E402
+from morph import mm, mm_ops, oplib                                 # noqa: E402
 from morph.bridges import repost                                    # noqa: E402
 
 CONFIGS = Path(__file__).resolve().parents[3] / "pofessor requests"
 OUT = Path(__file__).resolve().parents[1] / "docs" / "choreography.json"
 ALL = ["configManual", "configLineMove", "configManualMulti",
        "configTwoSrcTwoDst", "configBehindLine"]
+
+
+LIB = oplib.Library()
 
 
 def run(name: str) -> dict:
@@ -44,7 +47,8 @@ def run(name: str) -> dict:
           f"{mm_ops.n_components(occ)} component(s), {r.hops} meta-module hops")
     t0 = time.time()
     ops = mm_ops.plan_configuration(given.initial, given.target,
-                                    r.plan.sources, r.plan.build_cells, budget_s=900)
+                                    r.plan.sources, r.plan.build_cells, budget_s=900,
+                                    library=LIB)
     if ops is None:
         return {"config": name, "ok": False, "why": "no catom choreography"}
 
@@ -96,6 +100,9 @@ def main() -> int:
     results = [run(n) for n in names]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    LIB.save()
+    print(f"operation library: {LIB.hits} replayed, {LIB.misses} derived, "
+          f"{len(LIB.entries)} distinct operation(s) recorded in {LIB.path.name}")
     print(f"\nwrote {OUT}")
     good = sum(1 for r in results if r.get("ok"))
     total = sum(r.get("rotations", 0) for r in results)
