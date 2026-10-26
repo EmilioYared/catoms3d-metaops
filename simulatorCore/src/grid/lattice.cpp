@@ -765,6 +765,20 @@ Cell3DPosition FCCLattice::getCellInDirection(const Cell3DPosition &pRef, int di
     return pRef + getRelativeConnectivity(pRef)[direction];
 }
 
+// [ilp] FCCLattice::getCellDistance
+// Exact hop count between two FCC cells. Mapping the parity-skewed grid coordinates to
+//     u = x + y + (z mod 2),  v = x - y,  w = z
+// turns the 12 neighbours into the standard FCC set (every vector with two +-1 and one 0), for
+// which the hop count is the closed form below.
+unsigned int
+FCCLattice::getCellDistance(const Cell3DPosition &p1, const Cell3DPosition &p2) const {
+    auto parity = [](int z) { return ((z % 2) + 2) % 2; };
+    const int du = abs((p1[0] + p1[1] + parity(p1[2])) - (p2[0] + p2[1] + parity(p2[2])));
+    const int dv = abs((p1[0] - p1[1]) - (p2[0] - p2[1]));
+    const int dw = abs(p1[2] - p2[2]);
+    return (unsigned int) max(max(du, max(dv, dw)), (du + dv + dw + 1) / 2);
+}
+
 void FCCLattice::glDraw() const {
     static const float pts[24][3]={{2.928,0,4.996},{0,2.928,4.996},{-2.928,0,4.996},{0,-2.928,4.996},{4.996,2.069,2.069},{2.069,4.996,2.069},{-2.069,4.996,2.069},{-4.996,2.069,2.069},{-4.996,-2.069,2.069},{-2.069,-4.996,2.069},{2.069,-4.996,2.069},{4.996,-2.069,2.069},{4.996,2.069,-2.069},{2.069,4.996,-2.069},{-2.069,4.996,-2.069},{-4.996,2.069,-2.069},{-4.996,-2.069,-2.069},{-2.069,-4.996,-2.069},{2.069,-4.996,-2.069},{4.996,-2.069,-2.069},{2.928,0,-4.996},{0,2.928,-4.996},{-2.928,0,-4.996},{0,-2.928,-4.996}};
     static const uint8_t quads[72]={0,1,2,3,0,4,5,1,1,6,7,2,2,8,9,3,3,10,11,0,4,12,13,5,5,13,14,6,6,14,15,7,7,15,16,8,8,16,17,9,9,17,18,10,10,18,19,11,11,19,12,4,12,20,21,13,14,21,22,15,16,22,23,17,18,23,20,19,23,22,21,20};

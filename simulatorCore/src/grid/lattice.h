@@ -764,6 +764,13 @@ namespace BaseSimulator {
         virtual string getDirectionString(short d) const override;
 
         /**
+         * @copydoc Lattice::getCellDistance
+         * @note FCCLattice::getCellDistance -- the base class only throws.
+         */
+        virtual unsigned int getCellDistance(const Cell3DPosition &p1,
+                                             const Cell3DPosition &p2) const override;
+
+        /**
          * @brief FCCLattice constructor.
          */
         FCCLattice();

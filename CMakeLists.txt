@@ -27,8 +27,8 @@ IF (WIN32)
         set(GLUT_DIR F:/freeglut-3.0.0)
         set(CMAKE_PREFIX_PATH FREEGLUT)
 
-        set(FREEGLUT_INCLUDE_DIRS F:/freeglut-3.0.0/include)
-        set(FREEGLUT_LIBRARY_DIRS F:/freeglut-3.0.0/cmake-build-debug/lib)
+        set(FREEGLUT_INCLUDE_DIRS D:/VisibleSim/deps/freeglut/include)
+        set(FREEGLUT_LIBRARY_DIRS D:/VisibleSim/deps/freeglut/lib)
         set(FREEGLUT_LIBRARIES libfreeglut_static.a)
 
         find_package(OPENGL REQUIRED)
@@ -41,18 +41,21 @@ IF (WIN32)
     ENDIF (MSVC)
 
     IF (MINGW)
+        # [ilp] local dependency paths
         message(STATUS "+MinGW")
 
         ##########################################################
         ######Change Paths to match your library installation#####
         ##########################################################
-        set(FREEGLUT_INCLUDE_DIRS C:/VisibleSim/freeglut-3.2.1/include)
-        set(FREEGLUT_LIBRARY_DIRS C:/VisibleSim/freeglut-3.2.1/cmake-build-debug/lib)
+        set(FREEGLUT_INCLUDE_DIRS D:/VisibleSim/deps/freeglut/include)
+        set(FREEGLUT_LIBRARY_DIRS D:/VisibleSim/deps/freeglut/lib)
         add_compile_definitions(GLEW_STATIC)
-        set(GLEW_INCLUDE_DIRS C:/VisibleSim/glew-2.1.0/include)
-        set(GLEW_LIBRARY_DIRS C:/VisibleSim/glew-2.1.0/build/cmake/cmake-build-debug/lib)
-        set(muparser_INCLUDE_DIRS C:/VisibleSim/muparser-2.3.3-1/include)
-        set(muparser_LIBRARY_DIRS C:/VisibleSim/muparser-2.3.3-1/cmake-build-debug)
+        add_compile_definitions(FREEGLUT_STATIC)
+        add_compile_definitions(MUPARSER_STATIC)
+        set(GLEW_INCLUDE_DIRS D:/VisibleSim/deps/glew/include)
+        set(GLEW_LIBRARY_DIRS D:/VisibleSim/deps/glew/lib)
+        set(muparser_INCLUDE_DIRS D:/VisibleSim/deps/muparser/include)
+        set(muparser_LIBRARY_DIRS D:/VisibleSim/deps/muparser/lib)
 
         ##########################################################
         ##########################################################
@@ -481,7 +484,8 @@ add_library(BlinkyBlocks STATIC ${COMMON_SRC_FILES}
 
 target_link_libraries(BlinkyBlocks -lOpenGL32 -lglu32 -lglewd -lfreeglut -lpthread -lmuparser)
 
-add_library(Catoms3D SHARED ${COMMON_SRC_FILES}
+# [ilp] was SHARED -- see ilp/patches/static_robot_libs.py
+add_library(Catoms3D STATIC ${COMMON_SRC_FILES}
         simulatorCore/src/robots/catoms3D/catoms3DBlock.cpp
         simulatorCore/src/robots/catoms3D/catoms3DBlock.h
         simulatorCore/src/robots/catoms3D/catoms3DBlockCode.cpp
@@ -581,22 +585,22 @@ add_executable(simpleColorSB applicationsSrc/simpleColorSB/simpleColorSB.cpp app
 target_link_libraries(simpleColorSB -lSmartBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS simpleColorSB RUNTIME DESTINATION applicationsBin/simpleColorSB)
 
-add_executable(sudoku9x9 applicationsSrc/sudoku9x9/sudoku9x9.cpp applicationsSrc/sudoku9x9/sudoku9x9Code.cpp)
-target_link_libraries(sudoku9x9 -lSmartBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS sudoku9x9 RUNTIME DESTINATION applicationsBin/sudoku9x9)
+#[ilp-missing] add_executable(sudoku9x9 applicationsSrc/sudoku9x9/sudoku9x9.cpp applicationsSrc/sudoku9x9/sudoku9x9Code.cpp)
+#[ilp-missing] target_link_libraries(sudoku9x9 -lSmartBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS sudoku9x9 RUNTIME DESTINATION applicationsBin/sudoku9x9)
 
-add_executable(BBshapeRecognition applicationsSrc/BBshapeRecognition/BBshapeRecognition.cpp applicationsSrc/BBshapeRecognition/BBshapeRecognitionCode.cpp)
-target_link_libraries(BBshapeRecognition -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS BBshapeRecognition RUNTIME DESTINATION applicationsBin/simpleColorBB)
+#[ilp-missing] add_executable(BBshapeRecognition applicationsSrc/BBshapeRecognition/BBshapeRecognition.cpp applicationsSrc/BBshapeRecognition/BBshapeRecognitionCode.cpp)
+#[ilp-missing] target_link_libraries(BBshapeRecognition -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS BBshapeRecognition RUNTIME DESTINATION applicationsBin/simpleColorBB)
 
 
 add_executable(ants applicationsSrc/ants/ants.cpp applicationsSrc/ants/antsCode.cpp)
 target_link_libraries(ants -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS ants RUNTIME DESTINATION applicationsBin/rainbow)
 
-add_executable(myApp applicationsSrc/myApp/myApp.cpp applicationsSrc/myApp/myAppCode.cpp)
-target_link_libraries(myApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS myApp RUNTIME DESTINATION applicationsBin/myApp)
+#[ilp-missing] add_executable(myApp applicationsSrc/myApp/myApp.cpp applicationsSrc/myApp/myAppCode.cpp)
+#[ilp-missing] target_link_libraries(myApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS myApp RUNTIME DESTINATION applicationsBin/myApp)
 
 add_executable(demoMotionsC3D applicationsSrc/demoMotionsC3D/demoMotionsC3D.cpp applicationsSrc/demoMotionsC3D/demoMotionsC3DCode.cpp)
 target_link_libraries(demoMotionsC3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
@@ -614,9 +618,9 @@ add_executable(hexanodes_demo applicationsSrc/hexanodes_demo/hexanodesDemo.cpp a
 target_link_libraries(hexanodes_demo -lHexanodes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS hexanodes_demo RUNTIME DESTINATION applicationsBin/hexanodes_demo)
 
-add_executable(tmp applicationsSrc/tmp/SnakeMove.cpp applicationsSrc/tmp/SnakeMoveCode.cpp)
-target_link_libraries(tmp -lSlidingCubes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS tmp RUNTIME DESTINATION applicationsBin/tmp)
+#[ilp-missing] add_executable(tmp applicationsSrc/tmp/SnakeMove.cpp applicationsSrc/tmp/SnakeMoveCode.cpp)
+#[ilp-missing] target_link_libraries(tmp -lSlidingCubes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS tmp RUNTIME DESTINATION applicationsBin/tmp)
 
 add_executable(myAppSC applicationsSrc/myAppSC/myAppSC.cpp applicationsSrc/myAppSC/myAppSCCode.cpp applicationsSrc/myAppSC/myAppSCCode.hpp)
 target_link_libraries(myAppSC -lSlidingCubes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
@@ -650,57 +654,57 @@ add_executable(borders applicationsSrc/borders/borders.cpp applicationsSrc/borde
 target_link_libraries(borders -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS borders RUNTIME DESTINATION applicationsBin/borders)
 
-add_executable(ABCcenter applicationsSrc/ABCcenter/ABCcenter.cpp applicationsSrc/ABCcenter/ABCcenterCode.cpp)
-target_link_libraries(ABCcenter -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS ABCcenter RUNTIME DESTINATION applicationsBin/ABCcenter)
+#[ilp-missing] add_executable(ABCcenter applicationsSrc/ABCcenter/ABCcenter.cpp applicationsSrc/ABCcenter/ABCcenterCode.cpp)
+#[ilp-missing] target_link_libraries(ABCcenter -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS ABCcenter RUNTIME DESTINATION applicationsBin/ABCcenter)
 
-add_executable(myStabilityApp applicationsSrc/myStabilityApp/myStabilityApp.cpp applicationsSrc/myStabilityApp/myStabilityAppCode.cpp applicationsSrc/myStabilityApp/vector2d.cpp  applicationsSrc/myStabilityApp/mypolygon.cpp)
-target_link_libraries(myStabilityApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS myStabilityApp RUNTIME DESTINATION applicationsBin/myStabilityApp)
+#[ilp-missing] add_executable(myStabilityApp applicationsSrc/myStabilityApp/myStabilityApp.cpp applicationsSrc/myStabilityApp/myStabilityAppCode.cpp applicationsSrc/myStabilityApp/vector2d.cpp  applicationsSrc/myStabilityApp/mypolygon.cpp)
+#[ilp-missing] target_link_libraries(myStabilityApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS myStabilityApp RUNTIME DESTINATION applicationsBin/myStabilityApp)
 
-add_executable(myCSGapp applicationsSrc/myCSGapp/myCSGapp.cpp applicationsSrc/myCSGapp/myCSGappCode.cpp)
-target_link_libraries(myCSGapp -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS myCSGapp RUNTIME DESTINATION applicationsBin/myCSGapp)
+#[ilp-missing] add_executable(myCSGapp applicationsSrc/myCSGapp/myCSGapp.cpp applicationsSrc/myCSGapp/myCSGappCode.cpp)
+#[ilp-missing] target_link_libraries(myCSGapp -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS myCSGapp RUNTIME DESTINATION applicationsBin/myCSGapp)
 
-add_executable(myCylinder applicationsSrc/myCylinder/myCylinder.cpp applicationsSrc/myCylinder/myCylinderCode.cpp)
-target_link_libraries(myCylinder -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS myCylinder RUNTIME DESTINATION applicationsBin/myCylinder)
+#[ilp-missing] add_executable(myCylinder applicationsSrc/myCylinder/myCylinder.cpp applicationsSrc/myCylinder/myCylinderCode.cpp)
+#[ilp-missing] target_link_libraries(myCylinder -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS myCylinder RUNTIME DESTINATION applicationsBin/myCylinder)
 
 add_executable(myBridgeApp applicationsSrc/myBridgeApp/myBridgeApp.cpp applicationsSrc/myBridgeApp/myBridgeAppCode.cpp applicationsSrc/myBridgeApp/mypolygon.cpp applicationsSrc/myBridgeApp/vector2D.cpp)
 target_link_libraries(myBridgeApp -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS myBridgeApp RUNTIME DESTINATION applicationsBin/myCylinder)
 
-add_executable(TextAppGenerator applicationsSrc/TextAppGenerator/TextAppGenerator.cpp applicationsSrc/TextAppGenerator/TextAppGeneratorCode.cpp)
-target_link_libraries(TextAppGenerator -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS TextAppGenerator RUNTIME DESTINATION applicationsBin/TextAppGenerator)
+#[ilp-missing] add_executable(TextAppGenerator applicationsSrc/TextAppGenerator/TextAppGenerator.cpp applicationsSrc/TextAppGenerator/TextAppGeneratorCode.cpp)
+#[ilp-missing] target_link_libraries(TextAppGenerator -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS TextAppGenerator RUNTIME DESTINATION applicationsBin/TextAppGenerator)
 
 add_executable(myCSGappBB applicationsSrc/myCSGappBB/myCSGappBB.cpp applicationsSrc/myCSGappBB/myCSGappBBCode.cpp)
 target_link_libraries(myCSGappBB -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
 install(TARGETS myCSGappBB RUNTIME DESTINATION applicationsBin/myCSGappBB)
 
-add_executable(myBBForcesPRApp applicationsSrc/myBBForcesPRApp/myBBForcesPRApp.cpp applicationsSrc/myBBForcesPRApp/myBBForcesPRAppCode.cpp)
-target_link_libraries(myBBForcesPRApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
-install(TARGETS myBBForcesPRApp RUNTIME DESTINATION applicationsBin/myBBForcesPRApp)
+#[ilp-missing] add_executable(myBBForcesPRApp applicationsSrc/myBBForcesPRApp/myBBForcesPRApp.cpp applicationsSrc/myBBForcesPRApp/myBBForcesPRAppCode.cpp)
+#[ilp-missing] target_link_libraries(myBBForcesPRApp -lBlinkyBlocks -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d) #
+#[ilp-missing] install(TARGETS myBBForcesPRApp RUNTIME DESTINATION applicationsBin/myBBForcesPRApp)
 
-add_executable(datomMotions applicationsSrc/datomMotions/datomMotions.cpp applicationsSrc/datomMotions/datomMotionsCode.cpp)
-target_link_libraries(datomMotions -lDatoms -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS datomMotions RUNTIME DESTINATION applicationsBin/datomMotions)
+#[ilp-missing] add_executable(datomMotions applicationsSrc/datomMotions/datomMotions.cpp applicationsSrc/datomMotions/datomMotionsCode.cpp)
+#[ilp-missing] target_link_libraries(datomMotions -lDatoms -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS datomMotions RUNTIME DESTINATION applicationsBin/datomMotions)
 
-add_executable(HexaExo applicationsSrc/HexaExo/HexaExo.cpp applicationsSrc/HexaExo/HexaExoCode.cpp)
-target_link_libraries(HexaExo -lHexanodes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS HexaExo RUNTIME DESTINATION applicationsBin/HexaExo)
+#[ilp-missing] add_executable(HexaExo applicationsSrc/HexaExo/HexaExo.cpp applicationsSrc/HexaExo/HexaExoCode.cpp)
+#[ilp-missing] target_link_libraries(HexaExo -lHexanodes -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS HexaExo RUNTIME DESTINATION applicationsBin/HexaExo)
 
-add_executable(simpleColorC3D applicationsSrc/simpleColorC3D/simpleColorC3D.cpp applicationsSrc/simpleColorC3D/simpleColorC3DCode.cpp)
-target_link_libraries(simpleColorC3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS simpleColorC3D RUNTIME DESTINATION applicationsBin/simpleColorC3D)
+#[ilp-missing] add_executable(simpleColorC3D applicationsSrc/simpleColorC3D/simpleColorC3D.cpp applicationsSrc/simpleColorC3D/simpleColorC3DCode.cpp)
+#[ilp-missing] target_link_libraries(simpleColorC3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS simpleColorC3D RUNTIME DESTINATION applicationsBin/simpleColorC3D)
 
-add_executable(basicMotionC3D applicationsSrc/basicMotionC3D/basicMotionC3D.cpp applicationsSrc/basicMotionC3D/basicMotionC3DCode.cpp)
-target_link_libraries(basicMotionC3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS basicMotionC3D RUNTIME DESTINATION applicationsBin/basicMotionC3D)
+#[ilp-missing] add_executable(basicMotionC3D applicationsSrc/basicMotionC3D/basicMotionC3D.cpp applicationsSrc/basicMotionC3D/basicMotionC3DCode.cpp)
+#[ilp-missing] target_link_libraries(basicMotionC3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS basicMotionC3D RUNTIME DESTINATION applicationsBin/basicMotionC3D)
 
-add_executable(datomsCombination applicationsSrc/datomsCombination/datomsCombination.cpp applicationsSrc/datomsCombination/datomsCombinationCode.cpp)
-target_link_libraries(datomsCombination -lDatoms -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
-install(TARGETS datomsCombination RUNTIME DESTINATION applicationsBin/datomsCombination)
+#[ilp-missing] add_executable(datomsCombination applicationsSrc/datomsCombination/datomsCombination.cpp applicationsSrc/datomsCombination/datomsCombinationCode.cpp)
+#[ilp-missing] target_link_libraries(datomsCombination -lDatoms -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
+#[ilp-missing] install(TARGETS datomsCombination RUNTIME DESTINATION applicationsBin/datomsCombination)
 
 add_executable(csgCatoms3D applicationsSrc/csgCatoms3D/csgCatoms3D.cpp applicationsSrc/csgCatoms3D/csgCatoms3DBlockCode.cpp)
 target_link_libraries(csgCatoms3D -lCatoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d)
@@ -746,4 +750,18 @@ set(COMMON_REPLAY_FILES
         utilities/replay/replayCommandLine.cpp
         utilities/replay/replayCommandLine.h utilities/replay/replayWorldFactory.cpp utilities/replay/replayWorldFactory.h)
 
-
+# >>> ilp: generated by ilp/integrate.py -- do not edit between these markers >>>
+# Our applications live in ilp/apps. Sources are listed relative to the VisibleSim
+# root, so this block works wherever the checkout sits. We link the Catoms3D CMake
+# TARGET rather than the -lCatoms3D flag upstream uses, so CMake knows to build the
+# library before our app instead of failing at link time.
+include_directories(ilp/core_ext)
+add_executable(morphILP ilp/apps/morphILP/morphILP.cpp ilp/apps/morphILP/morphILPCode.cpp)
+target_include_directories(morphILP PRIVATE ilp/apps/morphILP ilp/core_ext)
+target_link_libraries(morphILP Catoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d -lwinmm -lgdi32)
+install(TARGETS morphILP RUNTIME DESTINATION applicationsBin/morphILP)
+add_executable(rePoSt applicationsSrc/rePoSt/rePoSt.cpp applicationsSrc/rePoSt/rePoStBlockCode.cpp applicationsSrc/rePoSt/init.cpp applicationsSrc/rePoSt/operations.cpp applicationsSrc/rePoSt/goalCover.cpp applicationsSrc/rePoSt/MaxFlow.cpp applicationsSrc/rePoSt/messages/mmTraffic.cpp applicationsSrc/rePoSt/messages/srcDestMessages.cpp applicationsSrc/rePoSt/messages/maxFlowMessages.cpp applicationsSrc/rePoSt/messages/transportMessages.cpp applicationsSrc/rePoSt/messages/asyncMessages.cpp)
+target_include_directories(rePoSt PRIVATE applicationsSrc/rePoSt applicationsSrc/rePoSt/compat)
+target_link_libraries(rePoSt Catoms3D -lfreeglut -lmuparser -lOpenGL32 -lglu32 -lglew32d -lwinmm -lgdi32)
+install(TARGETS rePoSt RUNTIME DESTINATION applicationsBin/rePoSt)
+# <<< ilp: end generated block <<<

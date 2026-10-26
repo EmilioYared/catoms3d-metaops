@@ -273,7 +273,11 @@ bool Catoms3DMotionEngine::isBetweenOppositeOrDiagonalBlocks(Lattice *lattice, c
 bool Catoms3DMotionEngine::isBetweenOppositeOrDiagonalBlocks(Lattice *lattice, const Cell3DPosition &tPos,
                                                              const Cell3DPosition &mPos) {
 
-    vector<pair<Cell3DPosition, Cell3DPosition>> couples = {
+// [ilp] parity-correct couples: the FCC neighbourhood is parity-dependent, so the
+    // opposite pairs are too. The list below for odd z is upstream's; the even-z list is the
+    // one derived from world coordinates. Using the odd list on even layers inspects cells that
+    // are not adjacent to tPos at all.
+    static const vector<pair<Cell3DPosition, Cell3DPosition>> couplesOdd = {
             {Cell3DPosition(1, 0, 0),  Cell3DPosition(-1, 0, 0)},
             {Cell3DPosition(0, 1, 0),  Cell3DPosition(0, -1, 0)},
             {Cell3DPosition(1, 1, -1), Cell3DPosition(0, 0, 1)},
@@ -281,6 +285,16 @@ bool Catoms3DMotionEngine::isBetweenOppositeOrDiagonalBlocks(Lattice *lattice, c
             {Cell3DPosition(1, 0, -1), Cell3DPosition(0, 1, 1)},
             {Cell3DPosition(0, 1, -1), Cell3DPosition(1, 0, 1)}
     };
+    static const vector<pair<Cell3DPosition, Cell3DPosition>> couplesEven = {
+            {Cell3DPosition(1, 0, 0),   Cell3DPosition(-1, 0, 0)},
+            {Cell3DPosition(0, 1, 0),   Cell3DPosition(0, -1, 0)},
+            {Cell3DPosition(0, 0, 1),   Cell3DPosition(-1, -1, -1)},
+            {Cell3DPosition(0, 0, -1),  Cell3DPosition(-1, -1, 1)},
+            {Cell3DPosition(0, -1, 1),  Cell3DPosition(-1, 0, -1)},
+            {Cell3DPosition(-1, 0, 1),  Cell3DPosition(0, -1, -1)}
+    };
+    const vector<pair<Cell3DPosition, Cell3DPosition>> &couples =
+            (((tPos[2] % 2) + 2) % 2 == 0) ? couplesEven : couplesOdd;
 
     auto it = couples.begin();
     Cell3DPosition pos1 = tPos + it->first;

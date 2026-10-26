@@ -44,7 +44,15 @@ int GlutContext::lastMousePos[2];
 //bool GlutContext::showLinks=false;
 bool GlutContext::fullScreenMode = false;
 bool GlutContext::enableShadows = true;
-bool GlutContext::saveScreenMode = false;
+// [ilp] VS_CAPTURE=1 starts animation capture from the first frame, so a demo recording can
+// be scripted instead of depending on someone pressing 'S' at the right moment. The frames land
+// in animation_<timestamp>/ exactly as the keypress path produces them; ilp/tools/make_video.py
+// turns them into a GIF or MP4 (VisibleSim only does that itself on non-Windows).
+static bool ilpCaptureRequested() {
+    const char *e = getenv("VS_CAPTURE");
+    return e != nullptr and *e != '\0' and *e != '0';
+}
+bool GlutContext::saveScreenMode = ilpCaptureRequested();
 GlutSlidingMainWindow *GlutContext::mainWindow = nullptr;
 // GlutSlidingDebugWindow *GlutContext::debugWindow=nullptr;
 GlutPopupWindow *GlutContext::popup = nullptr;
@@ -69,6 +77,15 @@ bool GlutContext::editMode = false;
 std::string animationDirName;
 
 void GlutContext::init(int argc, char **argv) {
+    if (saveScreenMode and animationDirName.empty()) {   // [ilp] VS_CAPTURE: prepare the directory
+        animationDirName = generateTimestampedDirName("animation");
+#ifdef WIN32
+        mkdir(animationDirName.c_str());
+#else
+        mkdir(animationDirName.c_str(), S_IRWXU);
+#endif
+        cerr << "[ilp] VS_CAPTURE: recording frames into " << animationDirName << endl;
+    }
     if (GUIisEnabled) {
         cout << "initGlut" << endl;
         glutInit(&argc, argv);

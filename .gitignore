@@ -89,3 +89,9 @@ TAGS
 # CMake files
 applicationsSrc/*/cmake-build-debug/
 applicationsSrc/*/.idea/
+# --- ILP / rePoSt integration work ---
+# Build tree: compiled binaries, generated configs, captured animation frames.
+# Everything in it is reproducible from ilp/ (see ilp/docs/REPORT.md).
+build/
+animation_*/
+*.ppm

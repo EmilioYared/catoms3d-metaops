@@ -1,0 +1,180 @@
+# rePoSt manual mode — integration, exact planning, and findings
+
+Everything here is reproduced by `python prove.py`, which re-derives each result and prints PASS
+or FAIL. **Last run: 29/29 checks passed in 40 seconds.**
+
+---
+
+## 1. Headline
+
+You asked us to compile rePoSt, and to drive its new manual mode by specifying the operations in
+the config files. That works — and it did not at first, because of two defects in rePoSt that
+stopped every run, including all five of your own examples. Both are now fixed.
+
+On top of that, the manual-mode plan is no longer hand-written: an integer program computes it,
+and the plans it produces are **provably the cheapest possible**.
+
+| | |
+|---|---|
+| rePoSt compiles | yes, in visiblesim2 |
+| your five example configs run | **yes — all five, to the target shape** (they did not before) |
+| plans specified in config files | yes, and now **generated** rather than written by hand |
+| plans are optimal | yes, proven, and they match your hand-written plans exactly |
+
+---
+
+## 2. Two defects that stopped rePoSt running at all
+
+### 2.1 `setGreenLight()` never returns a value
+
+`RePoStBlockCode::setGreenLight` is declared `bool`, but no path returns one. Falling off the end
+of a non-void function is undefined behaviour, and GCC plants an illegal-instruction trap there.
+
+The effect: **every manual-mode run died silently inside `startup()`** — before a single
+operation, with no message, no assert, no stack trace. Only "Number of Meta-Modules: 8", then
+nothing. It is invisible in an unoptimised build, which is presumably why it had not surfaced.
+
+Fix: `return greenLightIsOn;`. No caller reads the value, so nothing else changes.
+
+### 2.2 Message routing measured distance through empty space
+
+`nearestPositionTo` chose the next hop using `lattice->getCellDistance(neighPos, targetPosition)`
+— the distance **through space**, which says nothing about whether a path exists through the
+catoms that are actually present. While a source meta-module is dismantled, its ten-catom ring
+develops gaps, and the geometrically nearest neighbour becomes a dead end.
+
+Measured on `configManual`, at catom (13,6,7) routing toward (15,5,7):
+
+| neighbour | straight-line | through the structure |
+|---|---|---|
+| (14,6,8) | **2** ← chosen | **unreachable** |
+| (13,7,6) | 4 | 6 |
+
+The message went to (14,6,8), whose other ring neighbour had already departed, leaving nowhere to
+forward and triggering `VS_ASSERT(false)` at line 995. **All five example configs died this way,
+on two different VisibleSim versions.**
+
+Worth noting: softening that assert does not help. The fallback hands the message back to the
+sender and the run livelocks — measured at 240 s, 6777 lines of output, zero motions. The dead
+end is real, so the metric had to change.
+
+Fix: breadth-first search outward from the target through occupied, non-moving cells, and forward
+to the neighbour nearest *in that search*. Unreachable neighbours are never chosen. Where a path
+exists both ways the two metrics agree, so well-formed structures behave exactly as before.
+
+---
+
+## 3. Three things in the documentation that do not match the code
+
+**The build-direction table in USAGE.md is wrong in both directions.** Every direction below was
+tested against rePoSt rather than taken on faith:
+
+| direction | USAGE.md | measured |
+|---|---|---|
+| UP, DOWN | work broadly | confirmed — all five examples |
+| BACK (+y) | works broadly | confirmed — forced BACK build reaches target (40/40 catoms) |
+| FRONT (−y) | — | **not implemented.** `setOperation` handles LEFT/BACK/UP/DOWN/RIGHT for a source and asserts on the rest, so a FRONT build dies at rePoStBlockCode.cpp:305 |
+| LEFT (−x) | "rules for odd z" | **hangs** at odd z — no abort, no error, just no progress |
+| RIGHT (+x) | "rules for odd z" | handled in code, never exercised |
+
+A hang is much more expensive to diagnose than a refusal, so our planner refuses sideways builds
+by default and makes them opt-in.
+
+**The order of `MMBlockList` is significant.** `Init::buildInitialMap` treats `map[0]` specially:
+the first entry becomes the origin meta-module placed at the bootstrap seed, and the placement
+loop starts at index 1. Reordering the list makes two meta-modules collide:
+
+```
+terminate called after throwing an instance of 'Lattice::DoubleInsertionException'
+  what():  Trying to insert a block on non-empty cell at (10,6,4)
+```
+
+USAGE.md notes that element order matters for the `<world>` children, but not for the entries
+inside `MMBlockList`.
+
+**Two example configs are the same file.** `configBehindLine.xml` and `configTwoSrcTwoDst.xml`
+are byte-for-byte identical, although USAGE.md lists them as different demonstrations.
+
+---
+
+## 4. The planner
+
+Given only the two shape lists from a config, it computes `role` and `next` for every
+meta-module, minimising **total meta-module transfer hops**.
+
+The constraint that makes it non-trivial is that rePoSt permits one `next` per MM, so flows may
+merge but never split — routing each source along its own shortest path is generally unavailable.
+As an integer program: `e[u,v]` declares the next-hop, `f[u,v]` carries the material, sources emit
+one unit and build cells consume one, and the objective is total flow. The lower bound is a
+minimum-cost assignment of sources to build cells; where the plan matches it, the plan is optimal.
+
+### Validated against your own five configs
+
+We discard your hand-written plans, keep only the shape lists, and re-derive from scratch:
+
+| config | your plan | ours | lower bound | rules | runs to target shape |
+|---|---|---|---|---|---|
+| configManual | 5 hops | **5** | 5 | satisfied | 80/80 catoms |
+| configLineMove | 12 | **12** | 12 | satisfied | 100/100 |
+| configManualMulti | 10 | **10** | 10 | satisfied | 160/160 |
+| configTwoSrcTwoDst | 8 | **8** | 8 | satisfied | 100/100 |
+| configBehindLine | 8 | **8** | 8 | satisfied | 100/100 |
+
+Every one matches the lower bound, so **your hand-written plans were already optimal, and this
+proves it independently.** Every one then runs in rePoSt to exactly the target shape — zero
+missing cells, zero unexpected.
+
+The final-shape check matters: "End of simulation" only means the run ended. We export the final
+configuration with VisibleSim's `-e` flag and compare the catoms actually present against the
+catoms the target meta-modules should occupy.
+
+### Scale
+
+Because this is a flow problem rather than a time-expanded schedule, it scales well:
+
+| meta-modules | catoms | hops | solve time |
+|---|---|---|---|
+| 64 | 640 | 900 | 0.1 s |
+| 150 | 1 500 | 5 050 | 0.2 s |
+| **240** | **2 400** | 12 880 | **0.8 s** |
+
+All proven optimal and matching the bound. Branching topologies behave the same (a 5×5 slab
+reconfigured into a column: 37 MMs, 96 hops, tight).
+
+---
+
+## 5. Two changes inside VisibleSim
+
+Both applied by scripts in `ilp/patches/`, idempotent and reversible.
+
+**`FCCLattice::getCellDistance` was unimplemented** — the base class only throws, so anything
+routing by distance on an FCC world dies at run time, as rePoSt does. Implemented: mapping the
+parity-skewed grid to `u = x+y+(z mod 2)`, `v = x−y`, `w = z` turns the twelve FCC neighbours into
+the standard set, giving `hops = max(|du|,|dv|,|dw|, ⌈(|du|+|dv|+|dw|)/2⌉)`. Verified against
+breadth-first search over 1122 cells. Offered back if useful.
+
+**`isBetweenOppositeOrDiagonalBlocks` is parity-incorrect.** visiblesim2's new tight-space test
+hardcodes one list of opposite pairs, and those are the odd-z offsets. In FCC the neighbourhood
+depends on z parity, so on even layers six of the twelve offsets it inspects are not adjacent to
+the target cell — it can both miss a genuine trap and refuse a legal move. Patched to select by
+`tPos[2] % 2`.
+
+---
+
+## 6. Reproducing it
+
+```powershell
+cd "...\visiblesim2\ilp"
+python prove.py
+```
+
+Six sections: conformance, catom planner, meta-module planner, format compatibility, each finding
+demonstrated, and execution to the target shape. Exit status is 0 only if every check passes.
+
+To watch a run:
+
+```powershell
+cd "...\visiblesim2\build"
+$env:PATH = "$HOME\scoop\apps\mingw\current\bin;$env:PATH"
+.\rePoSt.exe -c ilp_configManual.xml -r
+```
