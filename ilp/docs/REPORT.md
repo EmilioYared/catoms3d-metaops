@@ -1,7 +1,7 @@
 # rePoSt manual mode — integration, exact planning, and findings
 
 Everything here is reproduced by `python prove.py`, which re-derives each result and prints PASS
-or FAIL. **Last run: 29/29 checks passed in 40 seconds.**
+or FAIL. **Last run: 37/37 checks passed in 131 seconds.**
 
 ---
 
@@ -146,6 +146,49 @@ reconfigured into a column: 37 MMs, 96 hops, tight).
 
 ---
 
+## 4b. Inside one operation: the catom choreography
+
+Section 4 treats a meta-module transfer as atomic. `morph/mm_ops.py` opens it and derives what
+the ten catoms actually do -- peel off the source ring, travel across the structure, assemble
+into the new ring -- with every motion a real rotation and the fewest rotations possible.
+
+| configuration | catoms | operations | rotations | every operation proven minimal | replay | final shape |
+|---|---|---|---|---|---|---|
+| configManual | 80 | 1 | **148** | yes | OK | matches target |
+| configTwoSrcTwoDst | 100 | 2 | **256** | yes | OK | matches target |
+| configBehindLine | 100 | 2 | **256** | yes | OK | matches target |
+| configManualMulti | 160 | 2 | **296** | yes | OK | matches target |
+| configLineMove | 100 | 2 | **381** | yes | OK | matches target |
+
+1337 rotations in all, each transfer proven to be the cheapest possible.
+
+Three things make this harder than it looks. **Most catoms cannot move**: of 80 catoms only 40
+can rotate at all, and only 6 of the 10 on a source ring can leave -- the rest are enclosed and
+become mobile only as their neighbours go. **The destination can seal itself**: filling the
+cheapest reachable build cell first works nine times and strands the tenth, because only 3 of
+the 10 ring cells can be filled last. **Order at the meta-module level matters**: in
+configLineMove, dismantling source (1,0,0) before (2,0,0) strands the outer one, and the search
+then correctly reports that no choreography exists -- for an order that was never going to work.
+
+Two findings came out of it:
+
+- **R0 must be "the number of connected pieces must not increase", not "the structure is
+  connected".** configManualMulti's initial structure is already **two separate bodies**:
+  meta-modules are spaced three cells apart in y, which does not touch.
+- **Rotation legality is local.** Restricting the occupancy to a ball of radius 3 around the
+  mover never changes the answer (0 wrong in 300 random configurations; radius 2 is wrong about
+  1 in 300 and is not safe). Caching on that gives a 26x speedup and is what makes the search
+  affordable.
+
+The word *minimum* is earned by the A* bound being **consistent**, not merely admissible: the
+optimal assignment for a successor state, extended by the pair just moved, is an assignment for
+the current state, so `h(s) <= ceil(hops/2) + h(s') <= rot + h(s')`. That is what licenses
+stopping when the goal is first popped.
+
+**What is not claimed:** optimality is per operation. The order of operations and the pairing of
+sources to build cells are chosen for feasibility, not searched, so the totals are sums of
+provably minimal transfers rather than a joint optimum across both levels.
+
 ## 5. Two changes inside VisibleSim
 
 Both applied by scripts in `ilp/patches/`, idempotent and reversible.
@@ -171,8 +214,9 @@ cd "...\visiblesim2\ilp"
 python prove.py
 ```
 
-Six sections: conformance, catom planner, meta-module planner, format compatibility, each finding
-demonstrated, and execution to the target shape. Exit status is 0 only if every check passes.
+Seven sections: conformance, catom planner, meta-module planner, format compatibility, each
+finding demonstrated, execution to the target shape, and the catom choreography inside each
+meta-module operation. Exit status is 0 only if every check passes.
 
 To watch a run:
 

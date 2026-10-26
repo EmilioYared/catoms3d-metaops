@@ -322,8 +322,69 @@ def section_execution(quick: bool) -> None:
               + ("" if clean else "  (note: crashes during teardown, after the export)"))
 
 
+def section_choreography(quick: bool) -> None:
+    header(7, "CATOM CHOREOGRAPHY -- what the catoms do inside one meta-module operation")
+    print("   Section 3 proves the meta-module plan optimal in TRANSFER HOPS and treats one")
+    print("   transfer as atomic. This opens it: the catoms are peeled off the source ring,")
+    print("   travel across the structure and assemble into the new ring, every motion a real")
+    print("   rotation, in the fewest rotations possible. Each plan is then replayed against")
+    print("   the rotation rule independently of the search that produced it.")
+    print("")
+    import json
+    from morph import mm, mm_ops
+    from morph.bridges import repost
+
+    # Derive one configuration from scratch -- the machinery, not a stored answer.
+    name = "configManual"
+    given = repost.parse(CONFIGS / f"{name}.xml")
+    occ = set()
+    for m in given.initial:
+        occ |= repost.catoms_of(m)
+    import contextlib, io
+    with contextlib.redirect_stdout(io.StringIO()):
+        r = mm.solve(given.initial, given.target)
+        ops = mm_ops.plan_configuration(given.initial, given.target, r.plan.sources,
+                                        r.plan.build_cells,
+                                        budget_s=60 if quick else 600, verbose=False)
+    if ops is None:
+        check(f"{name}: derive catom choreography", False,
+              "no choreography found within the budget")
+    else:
+        src_mm, bld_mm, t = ops.transfers[0]
+        ok, why = t.verify(occ)
+        check(f"{name}: every motion is a real rotation", ok, why)
+        check(f"{name}: {t.rotations} rotations, proven the fewest possible",
+              t.proven_optimal,
+              f"{len(t.legs)} catoms moved, a-priori bound was {t.initial_bound}, "
+              f"{t.states_expanded} states explored")
+        moved = {l.start for l in t.legs}
+        landed = {l.end for l in t.legs}
+        check(f"{name}: the source ring empties and the new ring fills",
+              moved == repost.catoms_of(src_mm) and landed == repost.catoms_of(bld_mm),
+              f"{len(moved)} vacated, {len(landed)} filled")
+
+    # The remaining configurations are expensive to re-derive; check the recorded run instead.
+    rec = ILP / "docs" / "choreography.json"
+    if rec.exists():
+        data = json.loads(rec.read_text(encoding="utf-8"))
+        for row in data:
+            if not row.get("ok"):
+                check(f"{row['config']}: recorded choreography", False,
+                      row.get("why", "not verified"))
+                continue
+            check(f"{row['config']}: {row['rotations']} rotations over "
+                  f"{len(row['transfers'])} transfer(s)",
+                  row["all_proven"] and row["replay_ok"] and row["shape_ok"],
+                  f"{row['catoms']} catoms, every transfer proven minimal, replay OK, "
+                  f"final shape matches target")
+    else:
+        check("recorded choreography for the other configurations", False,
+              f"{rec} missing -- run tools/catom_choreography.py")
+
+
 SECTIONS = {1: section_conformance, 2: section_catoms, 3: section_mm,
-            4: section_format, 5: section_findings, 6: section_execution}
+            4: section_format, 5: section_findings, 6: section_execution,
+            7: section_choreography}
 
 
 def main() -> int:

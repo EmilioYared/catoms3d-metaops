@@ -1,0 +1,1413 @@
+[
+  {
+    "config": "configManual",
+    "ok": true,
+    "catoms": 80,
+    "components": 1,
+    "mm_hops": 5,
+    "rotations": 148,
+    "all_proven": true,
+    "replay_ok": true,
+    "shape_ok": true,
+    "seconds": 98.0,
+    "transfers": [
+      {
+        "source": [
+          1,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          3
+        ],
+        "rotations": 148,
+        "initial_bound": 70,
+        "proven": true,
+        "states": 3304,
+        "seconds": 98.0,
+        "legs": [
+          {
+            "from": [
+              16,
+              5,
+              6
+            ],
+            "to": [
+              8,
+              4,
+              18
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              15,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              4,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              4,
+              17
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              13,
+              6,
+              7
+            ],
+            "to": [
+              7,
+              5,
+              16
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              5,
+              5
+            ],
+            "to": [
+              6,
+              5,
+              16
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              4
+            ],
+            "to": [
+              5,
+              5,
+              17
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              6,
+              5
+            ],
+            "to": [
+              5,
+              5,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              13,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              6,
+              18
+            ],
+            "rotations": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "config": "configLineMove",
+    "ok": true,
+    "catoms": 100,
+    "components": 1,
+    "mm_hops": 12,
+    "rotations": 381,
+    "all_proven": true,
+    "replay_ok": true,
+    "shape_ok": true,
+    "seconds": 137.8,
+    "transfers": [
+      {
+        "source": [
+          2,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          3
+        ],
+        "rotations": 205,
+        "initial_bound": 90,
+        "proven": true,
+        "states": 917,
+        "seconds": 39.2,
+        "legs": [
+          {
+            "from": [
+              18,
+              6,
+              8
+            ],
+            "to": [
+              8,
+              4,
+              18
+            ],
+            "rotations": 21
+          },
+          {
+            "from": [
+              17,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              4,
+              19
+            ],
+            "rotations": 17
+          },
+          {
+            "from": [
+              19,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              20
+            ],
+            "rotations": 22
+          },
+          {
+            "from": [
+              19,
+              6,
+              7
+            ],
+            "to": [
+              6,
+              5,
+              20
+            ],
+            "rotations": 23
+          },
+          {
+            "from": [
+              20,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              5,
+              19
+            ],
+            "rotations": 23
+          },
+          {
+            "from": [
+              19,
+              6,
+              5
+            ],
+            "to": [
+              7,
+              4,
+              17
+            ],
+            "rotations": 19
+          },
+          {
+            "from": [
+              19,
+              6,
+              4
+            ],
+            "to": [
+              7,
+              5,
+              16
+            ],
+            "rotations": 20
+          },
+          {
+            "from": [
+              18,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              5,
+              16
+            ],
+            "rotations": 20
+          },
+          {
+            "from": [
+              17,
+              5,
+              5
+            ],
+            "to": [
+              5,
+              5,
+              17
+            ],
+            "rotations": 20
+          },
+          {
+            "from": [
+              17,
+              5,
+              6
+            ],
+            "to": [
+              5,
+              6,
+              18
+            ],
+            "rotations": 20
+          }
+        ]
+      },
+      {
+        "source": [
+          1,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          4
+        ],
+        "rotations": 176,
+        "initial_bound": 80,
+        "proven": true,
+        "states": 2345,
+        "seconds": 98.6,
+        "legs": [
+          {
+            "from": [
+              16,
+              5,
+              6
+            ],
+            "to": [
+              8,
+              5,
+              22
+            ],
+            "rotations": 18
+          },
+          {
+            "from": [
+              15,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              5,
+              23
+            ],
+            "rotations": 17
+          },
+          {
+            "from": [
+              15,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              6,
+              24
+            ],
+            "rotations": 18
+          },
+          {
+            "from": [
+              14,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              21
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              6,
+              7
+            ],
+            "to": [
+              7,
+              6,
+              20
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              5,
+              5
+            ],
+            "to": [
+              6,
+              6,
+              20
+            ],
+            "rotations": 19
+          },
+          {
+            "from": [
+              15,
+              6,
+              4
+            ],
+            "to": [
+              5,
+              6,
+              21
+            ],
+            "rotations": 19
+          },
+          {
+            "from": [
+              14,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              6,
+              24
+            ],
+            "rotations": 19
+          },
+          {
+            "from": [
+              13,
+              6,
+              5
+            ],
+            "to": [
+              5,
+              6,
+              23
+            ],
+            "rotations": 18
+          },
+          {
+            "from": [
+              13,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              7,
+              22
+            ],
+            "rotations": 17
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "config": "configManualMulti",
+    "ok": true,
+    "catoms": 160,
+    "components": 2,
+    "mm_hops": 10,
+    "rotations": 296,
+    "all_proven": true,
+    "replay_ok": true,
+    "shape_ok": true,
+    "seconds": 284.6,
+    "transfers": [
+      {
+        "source": [
+          1,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          3
+        ],
+        "rotations": 148,
+        "initial_bound": 70,
+        "proven": true,
+        "states": 3304,
+        "seconds": 156.3,
+        "legs": [
+          {
+            "from": [
+              16,
+              5,
+              6
+            ],
+            "to": [
+              8,
+              4,
+              18
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              15,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              4,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              4,
+              17
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              13,
+              6,
+              7
+            ],
+            "to": [
+              7,
+              5,
+              16
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              5,
+              5
+            ],
+            "to": [
+              6,
+              5,
+              16
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              4
+            ],
+            "to": [
+              5,
+              5,
+              17
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              6,
+              5
+            ],
+            "to": [
+              5,
+              5,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              13,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              6,
+              18
+            ],
+            "rotations": 14
+          }
+        ]
+      },
+      {
+        "source": [
+          1,
+          3,
+          0
+        ],
+        "build": [
+          -1,
+          3,
+          3
+        ],
+        "rotations": 148,
+        "initial_bound": 70,
+        "proven": true,
+        "states": 2305,
+        "seconds": 128.2,
+        "legs": [
+          {
+            "from": [
+              16,
+              16,
+              6
+            ],
+            "to": [
+              8,
+              15,
+              18
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              15,
+              7
+            ],
+            "to": [
+              7,
+              14,
+              19
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              15,
+              15,
+              8
+            ],
+            "to": [
+              6,
+              14,
+              16
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              14,
+              15,
+              8
+            ],
+            "to": [
+              5,
+              13,
+              17
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              13,
+              14,
+              7
+            ],
+            "to": [
+              7,
+              14,
+              20
+            ],
+            "rotations": 13
+          },
+          {
+            "from": [
+              15,
+              15,
+              5
+            ],
+            "to": [
+              7,
+              14,
+              17
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              15,
+              15,
+              4
+            ],
+            "to": [
+              6,
+              14,
+              20
+            ],
+            "rotations": 17
+          },
+          {
+            "from": [
+              14,
+              15,
+              4
+            ],
+            "to": [
+              5,
+              13,
+              19
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              14,
+              5
+            ],
+            "to": [
+              7,
+              14,
+              16
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              13,
+              14,
+              6
+            ],
+            "to": [
+              5,
+              13,
+              18
+            ],
+            "rotations": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "config": "configTwoSrcTwoDst",
+    "ok": true,
+    "catoms": 100,
+    "components": 1,
+    "mm_hops": 8,
+    "rotations": 256,
+    "all_proven": true,
+    "replay_ok": true,
+    "shape_ok": true,
+    "seconds": 112.0,
+    "transfers": [
+      {
+        "source": [
+          1,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          3
+        ],
+        "rotations": 148,
+        "initial_bound": 70,
+        "proven": true,
+        "states": 915,
+        "seconds": 35.2,
+        "legs": [
+          {
+            "from": [
+              16,
+              5,
+              6
+            ],
+            "to": [
+              8,
+              4,
+              18
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              15,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              4,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              4,
+              17
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              13,
+              6,
+              7
+            ],
+            "to": [
+              7,
+              5,
+              16
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              5,
+              5
+            ],
+            "to": [
+              6,
+              5,
+              16
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              4
+            ],
+            "to": [
+              5,
+              5,
+              17
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              6,
+              5
+            ],
+            "to": [
+              5,
+              5,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              13,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              6,
+              18
+            ],
+            "rotations": 14
+          }
+        ]
+      },
+      {
+        "source": [
+          1,
+          0,
+          5
+        ],
+        "build": [
+          -1,
+          0,
+          4
+        ],
+        "rotations": 108,
+        "initial_bound": 50,
+        "proven": true,
+        "states": 2256,
+        "seconds": 76.7,
+        "legs": [
+          {
+            "from": [
+              16,
+              4,
+              26
+            ],
+            "to": [
+              8,
+              5,
+              22
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              4,
+              25
+            ],
+            "to": [
+              7,
+              5,
+              21
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              15,
+              5,
+              24
+            ],
+            "to": [
+              7,
+              6,
+              20
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              14,
+              5,
+              24
+            ],
+            "to": [
+              6,
+              6,
+              24
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              13,
+              5,
+              25
+            ],
+            "to": [
+              5,
+              6,
+              23
+            ],
+            "rotations": 9
+          },
+          {
+            "from": [
+              15,
+              4,
+              27
+            ],
+            "to": [
+              7,
+              5,
+              23
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              15,
+              5,
+              28
+            ],
+            "to": [
+              6,
+              6,
+              20
+            ],
+            "rotations": 13
+          },
+          {
+            "from": [
+              14,
+              5,
+              28
+            ],
+            "to": [
+              5,
+              6,
+              21
+            ],
+            "rotations": 12
+          },
+          {
+            "from": [
+              13,
+              5,
+              27
+            ],
+            "to": [
+              7,
+              6,
+              24
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              13,
+              6,
+              26
+            ],
+            "to": [
+              5,
+              7,
+              22
+            ],
+            "rotations": 11
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "config": "configBehindLine",
+    "ok": true,
+    "catoms": 100,
+    "components": 1,
+    "mm_hops": 8,
+    "rotations": 256,
+    "all_proven": true,
+    "replay_ok": true,
+    "shape_ok": true,
+    "seconds": 108.0,
+    "transfers": [
+      {
+        "source": [
+          1,
+          0,
+          0
+        ],
+        "build": [
+          -1,
+          0,
+          3
+        ],
+        "rotations": 148,
+        "initial_bound": 70,
+        "proven": true,
+        "states": 915,
+        "seconds": 33.3,
+        "legs": [
+          {
+            "from": [
+              16,
+              5,
+              6
+            ],
+            "to": [
+              8,
+              4,
+              18
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              15,
+              5,
+              7
+            ],
+            "to": [
+              7,
+              4,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              8
+            ],
+            "to": [
+              7,
+              4,
+              17
+            ],
+            "rotations": 14
+          },
+          {
+            "from": [
+              13,
+              6,
+              7
+            ],
+            "to": [
+              7,
+              5,
+              16
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              5,
+              5
+            ],
+            "to": [
+              6,
+              5,
+              16
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              15,
+              6,
+              4
+            ],
+            "to": [
+              5,
+              5,
+              17
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              14,
+              6,
+              4
+            ],
+            "to": [
+              6,
+              5,
+              20
+            ],
+            "rotations": 16
+          },
+          {
+            "from": [
+              13,
+              6,
+              5
+            ],
+            "to": [
+              5,
+              5,
+              19
+            ],
+            "rotations": 15
+          },
+          {
+            "from": [
+              13,
+              7,
+              6
+            ],
+            "to": [
+              5,
+              6,
+              18
+            ],
+            "rotations": 14
+          }
+        ]
+      },
+      {
+        "source": [
+          1,
+          0,
+          5
+        ],
+        "build": [
+          -1,
+          0,
+          4
+        ],
+        "rotations": 108,
+        "initial_bound": 50,
+        "proven": true,
+        "states": 2256,
+        "seconds": 74.6,
+        "legs": [
+          {
+            "from": [
+              16,
+              4,
+              26
+            ],
+            "to": [
+              8,
+              5,
+              22
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              15,
+              4,
+              25
+            ],
+            "to": [
+              7,
+              5,
+              21
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              15,
+              5,
+              24
+            ],
+            "to": [
+              7,
+              6,
+              20
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              14,
+              5,
+              24
+            ],
+            "to": [
+              6,
+              6,
+              24
+            ],
+            "rotations": 11
+          },
+          {
+            "from": [
+              13,
+              5,
+              25
+            ],
+            "to": [
+              5,
+              6,
+              23
+            ],
+            "rotations": 9
+          },
+          {
+            "from": [
+              15,
+              4,
+              27
+            ],
+            "to": [
+              7,
+              5,
+              23
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              15,
+              5,
+              28
+            ],
+            "to": [
+              6,
+              6,
+              20
+            ],
+            "rotations": 13
+          },
+          {
+            "from": [
+              14,
+              5,
+              28
+            ],
+            "to": [
+              5,
+              6,
+              21
+            ],
+            "rotations": 12
+          },
+          {
+            "from": [
+              13,
+              5,
+              27
+            ],
+            "to": [
+              7,
+              6,
+              24
+            ],
+            "rotations": 10
+          },
+          {
+            "from": [
+              13,
+              6,
+              26
+            ],
+            "to": [
+              5,
+              7,
+              22
+            ],
+            "rotations": 11
+          }
+        ]
+      }
+    ]
+  }
+]

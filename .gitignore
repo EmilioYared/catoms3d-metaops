@@ -95,3 +95,5 @@ applicationsSrc/*/.idea/
 build/
 animation_*/
 *.ppm
+__pycache__/
+*.py[cod]
