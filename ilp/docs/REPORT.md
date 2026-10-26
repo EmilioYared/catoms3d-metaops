@@ -132,11 +132,14 @@ catoms the target meta-modules should occupy.
 
 Because this is a flow problem rather than a time-expanded schedule, it scales well:
 
-| meta-modules | catoms | hops | solve time |
-|---|---|---|---|
-| 64 | 640 | 900 | 0.1 s |
-| 150 | 1 500 | 5 050 | 0.2 s |
-| **240** | **2 400** | 12 880 | **0.8 s** |
+| problem | meta-modules | catoms | hops | bound | solve time |
+|---|---|---|---|---|---|
+| 4x4x4 -> 2x2x16 | 64 | 640 | 512 | 512 | 1.1 s |
+| 5x5x6 -> 3x5x10 | 150 | 1 500 | 450 | 450 | 15.5 s |
+| 8x5x6 -> 6x5x8 | **240** | **2 400** | 480 | 480 | **2.1 s** |
+
+The 240-module problem solving faster than the 150-module one is not an error:
+solve time tracks how constrained the routing is, not the module count alone.
 
 All proven optimal and matching the bound. Branching topologies behave the same (a 5×5 slab
 reconfigured into a column: 37 MMs, 96 hops, tight).
