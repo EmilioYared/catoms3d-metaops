@@ -270,6 +270,39 @@ their operations share a corridor, so R1 between operations forbids overlap. Tha
 argument for the remaining step: if time is what matters, `mm.py` choosing pairings by transport
 leaves value on the table. Costing its edges in ticks rather than hops is not yet done.
 
+## 4d. Every approach tried, and which to keep
+
+Nine formulations, three levels, three objectives. Two were dead ends.
+
+| | formulation | minimises | guarantee | verdict |
+|---|---|---|---|---|
+| 1 | monolithic time-expanded ILP (`exact.py`) | rotations | proven optimal | superseded |
+| 2 | route-restricted ILP (`routes.py`) | rotations | proven optimal | keep |
+| 3 | learning the move rule from observation | -- | 6.4% accurate | abandoned |
+| 4 | flow ILP over meta-modules (`mm.py`) | transport | proven optimal | keep |
+| 5 | state-space A* (`mm_ops.py`) | rotations | proven minimal | keep |
+| 6 | operation library (`oplib.py`) | -- | replay re-verified | keep |
+| 7 | compaction of fixed paths (`schedule.compress`) | ticks | deadlocks | abandoned |
+| 8 | live re-routing, pipelined (`schedule.plan_concurrent`) | ticks | verified, heuristic | keep |
+| 9 | time-indexed job scheduling (`structure.py`) | ticks | solved to optimality | keep |
+
+**The two failures taught more than some successes.** (3) plateaued because the hypothesis class
+was wrong -- legality is a disjunction over (pivot, face) pairs, not a property of the target
+cell -- so no amount of data would have fixed it; reading `canMoveTo` gave 0 disagreements over
+2936 positions. (7) deadlocked because a plan here is a sequence of STATES, not independent
+moves that can be rearranged.
+
+**Recommendation: keep 5 + 6 + 9 -- derive each operation exactly once, save it, schedule the
+saved operations.** Exactness at the catom level costs ~100 s and a joint time-expanded program
+over a whole meta-structure is out of reach (formulation 1 stalls at 24 modules). But the
+expensive part is reusable: an operation is the same geometry wherever it occurs, so paying once
+and replaying turns a per-instance cost into a one-off, and what remains at the top is a small
+scheduling ILP that solves instantly.
+
+The weakness is that the guarantees are per layer, not global: `mm.py` chooses WHICH operations
+by transport, `structure.py` only WHEN. If the time horizon is the real objective, costing
+`mm.py`'s edges in ticks rather than hops is the remaining step.
+
 ## 5. Two changes inside VisibleSim
 
 Both applied by scripts in `ilp/patches/`, idempotent and reversible.

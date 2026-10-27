@@ -849,6 +849,109 @@ reconfiguration finishes in 86 ticks instead of 148 — against 296 if one catom
   the remaining step, and these numbers are the evidence for whether it is worth taking.
 ]
 
+= Every approach tried, and which one to keep <comparison>
+
+Nine formulations were built over the course of this work, at three levels of abstraction and
+against three different objectives. Two were dead ends. This section sets them side by side,
+because the interesting result is not any one of them but which combination survives.
+
+#tbl(
+  columns: (auto, 1fr, auto, auto, auto),
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+  [], [Formulation], [Minimises], [Guarantee], [Verdict],
+  table.hline(stroke: 0.5pt + rule),
+
+  [1], [*Monolithic time-expanded ILP* `exact.py` \
+       every rotation of every cell at every step, one program], [rotations], [proven optimal],
+       [#text(fill: muted)[superseded]],
+
+  [2], [*Route-restricted ILP* `routes.py` \
+       only rotations that could belong to an optimal plan], [rotations], [proven optimal],
+       [#verdict[keep]],
+
+  [3], [*Learning the move rule from observation* \
+       fit clearance statistically instead of reading the source], [—], [#bad[6.4% accurate]],
+       [#bad[abandoned]],
+
+  [4], [*Flow ILP over meta-modules* `mm.py` \
+       declare the flow; rePoSt works out the motion], [transport], [proven optimal],
+       [#verdict[keep]],
+
+  [5], [*State-space A\** `mm_ops.py` \
+       which cells vacated, which filled; shortest rotation paths between], [rotations],
+       [proven minimal], [#verdict[keep]],
+
+  [6], [*Operation library* `oplib.py` \
+       derive once, replay under lattice symmetry], [—], [replay re-verified],
+       [#verdict[keep]],
+
+  [7], [*Compaction of fixed paths* `schedule.compress` \
+       slide pre-computed journeys earlier in time], [ticks], [#bad[deadlocks]],
+       [#bad[abandoned]],
+
+  [8], [*Live re-routing, pipelined* `schedule.plan_concurrent` \
+       re-derive each catom's route every tick], [ticks], [verified; heuristic],
+       [#verdict[keep]],
+
+  [9], [*Time-indexed job scheduling* `structure.py` \
+       one job per saved operation, interference as a resource], [ticks],
+       [solved to optimality], [#verdict[keep]],
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+)
+
+== What the two failures taught
+
+They are worth more than some of the successes.
+
+*Learning the rule (3)* plateaued at 6.4% not because of too little data but because the
+hypothesis class was wrong: legality is not a property of the target cell, it is a disjunction
+over (pivot, face) pairs each with its own clearance set. No amount of data repairs a model
+that cannot express the answer. Reading `canMoveTo` and porting it exactly took an afternoon
+and gave 0 disagreements over 2936 positions.
+
+*Compaction (7)* deadlocked within twenty ticks with every catom stuck. Each path had been
+derived against a different occupancy, so moving one catom earlier removes a pivot another
+needed. The lesson generalises: in this domain a plan is not a sequence of independent moves
+that can be rearranged — it is a sequence of states, and nothing survives being rescheduled
+without re-deriving it.
+
+== The recommendation
+
+*The combination to keep is 5 + 6 + 9: derive each meta-module operation exactly once, save it,
+then schedule the saved operations.* That is the only arrangement here that is simultaneously
+exact where it matters, affordable at realistic sizes, and extensible.
+
+The reasoning is about where the cost sits. Exactness at the catom level is expensive — roughly
+100 seconds for ten catoms — and a time-expanded program over a whole meta-structure is simply
+out of reach; formulation 1 already stalls at 24 modules. But the expensive part is *reusable*:
+a meta-module operation is the same piece of geometry wherever it occurs, so paying for it once
+and replaying it (6) turns a per-instance cost into a one-off. What is left at the top is a
+scheduling problem over a handful of jobs, which an exact ILP (9) solves instantly.
+
+#tbl(
+  columns: (auto, 1fr, auto),
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+  [Level], [Pay for exactness here?], [Cost],
+  table.hline(stroke: 0.5pt + rule),
+  [One operation, catoms], [Yes — it is reusable, so the cost is paid once], [~100 s, then 0.012 s],
+  [Across operations], [Yes — the problem is small once operations are atomic], [instant],
+  [Jointly, all catoms at once], [#bad[No] — out of reach, and unnecessary given the above], [—],
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+)
+
+== The honest weakness of that recommendation
+
+The guarantees are *per layer*, not global. `mm.py` chooses which operations happen, by
+transport; `structure.py` only chooses when they happen. Three of the five configurations gain
+nothing from scheduling because their operations share one corridor — and a pairing chosen for
+*time* might have spread them into separate corridors, overlapping and finishing sooner while
+moving material further.
+
+So if the time horizon is the real objective, the remaining step is to cost `mm.py`'s edges in
+ticks rather than hops. The operation library can now supply those durations, which is what
+makes it possible at all. It is not done, and the numbers in @structure are the evidence for
+whether it is worth doing.
+
 = How every claim here is verified <proof>
 
 Running `python prove.py` re-derives every result in this report from scratch
@@ -881,23 +984,55 @@ and prints PASS or FAIL for each. It exits non-zero if any check fails.
   reconfiguration *succeeding*, and only the second is worth claiming.
 ]
 
-= Demonstrations
+= The recordings <videos>
 
-Six recordings are in `ilp/demos/`: one per supplied configuration, showing rePoSt executing
-our meta-module plan from the initial structure to the final shape, plus
-`demo_ILP_choreography.gif`, which shows the other thing — the catom-level choreography our ILP
-derives, replayed move by move in the simulator, with up to six catoms moving at once.
-`ilp/docs/showreel.mp4` carries all six in one file with a caption before each, small enough to
-send in a chat.
+Six clips, in `ilp/demos/`, plus `ilp/docs/showreel.mp4` which carries all six in one 4 MB file
+with a caption before each. The filenames below are the ones to look for on the drive.
 
-#grid(columns: (1fr, 1fr), gutter: 12pt,
-  figure(image("figures/multi_start.png", width: 100%),
-    caption: [Initial: red sources, grey transfer, green destination.]),
-  figure(image("figures/multi_mid.png", width: 100%),
-    caption: [Mid-run: blue catoms moving, magenta waiting their turn.]),
-)
+#let clip(file, caption, note) = block(above: 13pt, below: 4pt)[
+  #set text(9.3pt)
+  #raw(file) #h(6pt) #text(fill: muted)[#caption]
+  #v(3pt)
+  #image("figures/strip_" + file.slice(5, file.len() - 4) + ".png", width: 100%)
+  #v(2pt)
+  #text(fill: muted, size: 8.6pt)[#note]
+]
 
-The colours encode the plan directly, which makes them useful for reading a run:
+#clip("demo_configManual.gif", "8 meta-modules, 1 operation",
+      [The simplest case: one source dismantled, one new meta-module built. 5 transfer hops,
+       proven the fewest.])
+
+#clip("demo_configManualMulti.gif", "16 meta-modules in two chains, 2 operations",
+      [The case worth showing. The two chains are separate bodies that never touch, so both
+       operations run from tick 0 with ten catoms moving at once — 86 ticks against 296 if one
+       catom moved at a time.])
+
+#clip("demo_configLineMove.gif", "10 meta-modules, 2 operations",
+      [Sources at $(1,0,0)$ and $(2,0,0)$: the outer one must be dismantled first, or the inner
+       one strands it. 12 hops, proven the fewest.])
+
+#clip("demo_configTwoSrcTwoDst.gif", "two sources, two destinations",
+      [Both operations share one corridor, so the scheduler proves they cannot overlap.])
+
+#clip("demo_configBehindLine.gif", "building behind a line",
+      [Byte-identical to the previous configuration — see @docs — and so replayed from the
+       operation library rather than re-derived.])
+
+#clip("demo_ILP_choreography.gif", "the catom-level plan, replayed in the simulator",
+      [Not rePoSt: this is our own choreography driven move by move through `morphILP`. One
+       meta-module moved in 56 ticks, up to six catoms at once, 0 moves refused.])
+
+#note[Why these are stills and not video][
+  A PDF can in principle carry playable media — the format defines rich-media annotations — but
+  Typst emits no such thing, so there is no honest way to embed the clips here. The strips above
+  are evenly spaced frames from each one, and the filenames are exact, which is the next best
+  thing when the files travel separately.
+]
+
+== What the colours mean
+
+The first five clips are rePoSt executing our meta-module plan, and its colours encode that
+plan directly:
 
 #tbl(
   columns: (auto, auto, 1fr),
@@ -913,8 +1048,9 @@ The colours encode the plan directly, which makes them useful for reading a run:
   table.hline(stroke: 0.7pt + accent.lighten(40%)),
 )
 
-Magenta is worth pointing out when presenting: it is the coordination working —
-a catom holding back so that it does not collide or disconnect the structure.
+Magenta is worth pointing out when presenting: it is the coordination working — a catom holding
+back so that it does not collide or disconnect the structure. The sixth clip colours each catom
+individually instead, so that one can be followed across the structure.
 
 = What remains <remaining>
 
