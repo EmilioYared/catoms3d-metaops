@@ -470,9 +470,61 @@ def section_choreography(quick: bool) -> None:
               f"{rec} missing -- run tools/catom_choreography.py")
 
 
+def section_structure(quick: bool) -> None:
+    header(8, "META-STRUCTURE SCHEDULE -- running operations at the same time")
+    print("   Section 7 shortens one meta-module operation. This is the layer above: the saved")
+    print("   operations are scheduled against each other, so two that cannot interfere run at")
+    print("   the same time instead of queueing. The objective here is the time horizon, not")
+    print("   transport and not rotations.")
+    print("")
+    import json
+    from morph import structure
+
+    # The model itself, on two synthetic operations -- cheap, and it pins the behaviour that
+    # matters: far apart means overlap, close together means queue.
+    far_a = structure.Operation(source=(0, 0, 0), build=(0, 0, 1), duration=10,
+                                footprint={(0, 0, 0), (0, 0, 1)})
+    far_b = structure.Operation(source=(0, 40, 0), build=(0, 40, 1), duration=7,
+                                footprint={(0, 40, 0), (0, 40, 1)})
+    near_b = structure.Operation(source=(1, 0, 0), build=(1, 0, 1), duration=7,
+                                 footprint={(1, 0, 0), (1, 0, 1)})
+    check("operations far apart are allowed to overlap",
+          not structure.interferes(far_a, far_b, 1), "40 cells apart")
+    check("operations close together are not",
+          structure.interferes(far_a, near_b, 1), "adjacent cells")
+
+    r1 = structure.solve([far_a, far_b], [(0, 0, 0), (0, 40, 0)], [(0, 0, 1), (0, 40, 1)])
+    check("two independent operations are scheduled together",
+          r1.feasible and r1.makespan == 10 and r1.proven_optimal,
+          f"{r1.sequential} ticks sequential -> {r1.makespan} ticks")
+    r2 = structure.solve([far_a, near_b], [(0, 0, 0), (1, 0, 0)], [(0, 0, 1), (1, 0, 1)])
+    check("two interfering operations are not",
+          r2.feasible and r2.makespan == 17,
+          f"{r2.sequential} ticks sequential -> {r2.makespan} ticks (no overlap possible)")
+
+    # The recorded run over the supplied configurations.
+    rec = ILP / "docs" / "structure_schedule.json"
+    if not rec.exists():
+        check("recorded meta-structure schedules", False,
+              f"{rec.name} missing -- run tools/structure_schedule.py")
+        return
+    for row in json.loads(rec.read_text(encoding="utf-8")):
+        if not row.get("ok"):
+            check(f"{row['config']}: meta-structure schedule", False, row.get("why", "failed"))
+            continue
+        seq = row["ticks_one_rotation_at_a_time"]
+        within = row["ticks_concurrent_within"]
+        across = row["ticks_concurrent_across"]
+        check(f"{row['config']}: {seq} -> {within} -> {across} ticks",
+              row["verified"] and row["shape_ok"] and across <= within <= seq,
+              f"{row['operations']} operation(s), {row['catoms']} catoms, "
+              f"up to {row['max_concurrent']} moving at once, verified move by move, "
+              f"final shape matches target")
+
+
 SECTIONS = {1: section_conformance, 2: section_catoms, 3: section_mm,
             4: section_format, 5: section_findings, 6: section_execution,
-            7: section_choreography}
+            7: section_choreography, 8: section_structure}
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 # rePoSt manual mode — integration, exact planning, and findings
 
 Everything here is reproduced by `python prove.py`, which re-derives each result and prints PASS
-or FAIL. **Last run: 47/47 checks passed in 308 seconds.**
+or FAIL. **Last run: 56/56 checks passed in 305 seconds.**
 
 ---
 
@@ -242,6 +242,34 @@ time, which always works; at separation 1 that fallback handled the last 18 rota
 sources to build cells are chosen for feasibility, not searched, so the totals are sums of
 provably minimal transfers rather than a joint optimum across both levels.
 
+## 4c. The meta-structure: running operations at the same time
+
+`morph/structure.py` schedules the saved meta-module operations against each other, minimising
+the TIME HORIZON. Until it existed they simply queued, even when they could not interfere.
+
+| layer | minimises | guarantee |
+|---|---|---|
+| `mm.py` | transport (hops), no time in it | proven optimal |
+| `mm_ops.py` | rotations within one operation | proven minimal |
+| `schedule.py` | ticks within one operation | verified, floored |
+| `structure.py` | ticks across operations | solved to optimality |
+
+| configuration | one rotation at a time | concurrent within | concurrent across | max at once |
+|---|---|---|---|---|
+| configManual | 148 | 86 | **86** | 5 |
+| configManualMulti | 296 | 148 | **86** | 10 |
+| configTwoSrcTwoDst | 256 | 212 | **212** | 3 |
+| configBehindLine | 256 | 212 | **212** | 3 |
+| configLineMove | 381 | 354 | **354** | 3 |
+
+All five verified move by move and checked to finish on the target cells. configManualMulti is
+the case this layer is for: two chains that never touch, both starting at tick 0.
+
+Three of five gain nothing, and the solver PROVES it rather than failing to find something --
+their operations share a corridor, so R1 between operations forbids overlap. That is the
+argument for the remaining step: if time is what matters, `mm.py` choosing pairings by transport
+leaves value on the table. Costing its edges in ticks rather than hops is not yet done.
+
 ## 5. Two changes inside VisibleSim
 
 Both applied by scripts in `ilp/patches/`, idempotent and reversible.
@@ -267,9 +295,9 @@ cd "...\visiblesim2\ilp"
 python prove.py
 ```
 
-Seven sections: conformance, catom planner, meta-module planner, format compatibility, each
-finding demonstrated, execution to the target shape, and the catom choreography inside each
-meta-module operation. Exit status is 0 only if every check passes.
+Eight sections: conformance, catom planner, meta-module planner, format compatibility, each
+finding demonstrated, execution to the target shape, the catom choreography inside each
+meta-module operation, and the meta-structure schedule across operations. Exit status is 0 only if every check passes.
 
 To watch a run:
 

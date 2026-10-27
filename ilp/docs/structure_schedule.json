@@ -1,0 +1,106 @@
+[
+  {
+    "config": "configManual",
+    "ok": true,
+    "catoms": 80,
+    "operations": 1,
+    "spacing": 1,
+    "ticks_one_rotation_at_a_time": 148,
+    "ticks_concurrent_within": 86,
+    "ticks_concurrent_across": 86,
+    "relaxation_bound": 86,
+    "solver_optimal": true,
+    "rotations": 191,
+    "max_concurrent": 5,
+    "verified": true,
+    "shape_ok": true,
+    "starts": {
+      "(1, 0, 0)": 0
+    },
+    "seconds": 25.2
+  },
+  {
+    "config": "configLineMove",
+    "ok": true,
+    "catoms": 100,
+    "operations": 2,
+    "spacing": 1,
+    "ticks_one_rotation_at_a_time": 381,
+    "ticks_concurrent_within": 354,
+    "ticks_concurrent_across": 354,
+    "relaxation_bound": 354,
+    "solver_optimal": true,
+    "rotations": 395,
+    "max_concurrent": 3,
+    "verified": true,
+    "shape_ok": true,
+    "starts": {
+      "(2, 0, 0)": 0,
+      "(1, 0, 0)": 165
+    },
+    "seconds": 185.6
+  },
+  {
+    "config": "configManualMulti",
+    "ok": true,
+    "catoms": 160,
+    "operations": 2,
+    "spacing": 1,
+    "ticks_one_rotation_at_a_time": 296,
+    "ticks_concurrent_within": 148,
+    "ticks_concurrent_across": 86,
+    "relaxation_bound": 86,
+    "solver_optimal": true,
+    "rotations": 372,
+    "max_concurrent": 10,
+    "verified": true,
+    "shape_ok": true,
+    "starts": {
+      "(1, 0, 0)": 0,
+      "(1, 3, 0)": 0
+    },
+    "seconds": 30.3
+  },
+  {
+    "config": "configTwoSrcTwoDst",
+    "ok": true,
+    "catoms": 100,
+    "operations": 2,
+    "spacing": 1,
+    "ticks_one_rotation_at_a_time": 256,
+    "ticks_concurrent_within": 212,
+    "ticks_concurrent_across": 212,
+    "relaxation_bound": 108,
+    "solver_optimal": true,
+    "rotations": 274,
+    "max_concurrent": 3,
+    "verified": true,
+    "shape_ok": true,
+    "starts": {
+      "(1, 0, 0)": 0,
+      "(1, 0, 5)": 104
+    },
+    "seconds": 51.8
+  },
+  {
+    "config": "configBehindLine",
+    "ok": true,
+    "catoms": 100,
+    "operations": 2,
+    "spacing": 1,
+    "ticks_one_rotation_at_a_time": 256,
+    "ticks_concurrent_within": 212,
+    "ticks_concurrent_across": 212,
+    "relaxation_bound": 108,
+    "solver_optimal": true,
+    "rotations": 274,
+    "max_concurrent": 3,
+    "verified": true,
+    "shape_ok": true,
+    "starts": {
+      "(1, 0, 0)": 0,
+      "(1, 0, 5)": 104
+    },
+    "seconds": 26.3
+  }
+]

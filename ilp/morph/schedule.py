@@ -316,10 +316,28 @@ def verify(sched: Schedule, base_occ: Iterable[Cell], spacing: int = 1) -> Tuple
     return True, "ok"
 
 
+def sequential_schedule(legs: Sequence[mm_ops.Leg], spacing: int = 1) -> Schedule:
+    """The proven choreography as a schedule: one rotation per tick, nothing overlapping.
+
+    The safety net for `plan_concurrent`. Patching a jammed state is fragile -- a catom left
+    standing on a ring cell can seal the ring out of order, and then even the sequential
+    fallback has nowhere to go. Discarding the attempt and replaying the choreography that was
+    already proven minimal always works, because it was derived against this exact structure.
+    """
+    ticks = [Tick(moves=[(i, a, b)])
+             for i, leg in enumerate(legs)
+             for a, b in zip(leg.path, leg.path[1:])]
+    total = len(ticks)
+    return Schedule(ticks=ticks, rotations=total, makespan=total,
+                    lower_bound=max((len(l.path) - 1 for l in legs), default=0),
+                    spacing=spacing, max_concurrent=1 if total else 0)
+
+
 def to_plan_steps(sched: Schedule) -> List[List[dict]]:
     """The schedule in the form the morphILP replayer consumes: one list per tick."""
     return [[{"from": list(f), "to": list(t)} for _, f, t in tick.moves]
             for tick in sched.ticks]
 
 
-__all__ = ["Tick", "Schedule", "compress", "verify", "to_plan_steps"]
+__all__ = ["Tick", "Schedule", "compress", "plan_concurrent", "sequential_schedule",
+           "verify", "to_plan_steps"]
