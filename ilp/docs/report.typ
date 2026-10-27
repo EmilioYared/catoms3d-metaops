@@ -806,11 +806,33 @@ One job per operation, with a duration taken from its own schedule:
 
 $ min C quad "s.t." quad C >= s_o + d_o, quad s_b >= s_a + d_a "for" a arrow.r b $
 
-with interfering operations forbidden from overlapping. Precedences are read off the structure
-rather than imposed: a source that would strand another has to wait for it, and a cell can only
-be built once something it touches exists. Interference is geometric — two operations may
-overlap only if every cell either touches stays more than the separation from every cell of the
-other. That is R1 applied *between* operations rather than within one.
+Precedences are read off the structure rather than imposed: a source that would strand another
+has to wait for it, and a cell can only be built once something it touches exists.
+
+Interference is the interesting part, and the obvious model is too blunt. Asking whether two
+operations come near each other *anywhere* conflates sharing a corridor with using it at the
+same moment — two operations can pass through the same cells far apart in time and never
+interact. So the test is per tick: for each possible relative start offset, is there a single
+tick at which the two put catoms within reach of one another? Only the offsets that actually
+clash are forbidden, and operations sharing a corridor may still overlap wherever their traffic
+does not coincide.
+
+#note(color: accent2)[Reach is radius 3, not the separation — and getting that wrong hid a bug][
+  Measuring proximity at the separation distance made `configTwoSrcTwoDst` schedule in 113
+  ticks instead of 212, which looked like a large win and was not: the merged schedule failed
+  verification at tick 56, on a rotation that was no longer legal. Two operations can satisfy
+  R1 perfectly and still break each other's *clearance*, because whether a rotation is possible
+  depends on the occupancy in a ball of radius 3 around the mover — one operation's catom
+  removes a pivot the other was about to turn around. With the correct reach the overlap
+  disappears and the schedule verifies. The conservative answer was right here, but it is now a
+  measured result rather than an assumption.
+]
+
+Clearance effects that survive even that test are caught by verifying the merged schedule: a
+failure forbids that exact arrangement and the program is solved again. If nothing verifies,
+the schedule falls back to forbidding overlap outright, which always verifies because each
+operation then runs against the structure it was planned for. *An unverified schedule is never
+returned.*
 
 #note[Why a pre-computed schedule survives being overlapped][
   Overlapping two operations would normally invalidate both, for exactly the reason compaction
@@ -840,9 +862,9 @@ bodies that never touch, both operations start at tick 0, ten catoms move at onc
 reconfiguration finishes in 86 ticks instead of 148 — against 296 if one catom moved at a time.
 
 #note(color: accent2)[Overlap only pays when the corridors are separate][
-  Three of the five configurations gain nothing, and the solver *proves* that rather than
-  failing to find something: their operations share one corridor, so R1 between operations
-  forbids any overlap at all. That is an argument for the point this layer cannot yet address.
+  Three of the five configurations gain nothing, and this is now established by test rather than
+  by a conservative rule: every relative offset was tried, and each one breaks the same
+  rotation — the last entry into the new ring, whose clearance any nearby traffic disturbs. That is an argument for the point this layer cannot yet address.
   If time is the thing being minimised, choosing pairings by transport leaves value on the
   table — a pairing that spreads operations into separate corridors could overlap and finish
   sooner while moving material further. Costing `mm.py`'s edges in ticks rather than hops is

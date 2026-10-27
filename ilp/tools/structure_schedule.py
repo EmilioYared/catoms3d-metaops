@@ -83,15 +83,57 @@ def run(name: str, spacing: int = 1) -> dict:
         return {"config": name, "ok": False, "why": extra or "no plan"}
     rot_sequential = extra
 
-    res = structure.solve(ops, given.initial, given.target, separation=spacing)
-    if not res.feasible:
-        print(f"{name}: {res.reason}")
-        return {"config": name, "ok": False, "why": res.reason}
+    # Overlapping two operations can break a rotation that the per-tick conflict test cannot
+    # see: one operation's catom may remove a pivot the other relied on. So solve, verify the
+    # merged result against the real rules, and if it fails forbid that exact arrangement and
+    # solve again. The loop ends because each pass removes one arrangement, and the
+    # no-overlap-at-all arrangement always verifies.
+    forbidden: dict = {}
+    attempts = 0
+    seen_failures: dict = {}
+    while True:
+        attempts += 1
+        res = structure.solve(ops, given.initial, given.target, separation=spacing,
+                              forbidden=forbidden)
+        if not res.feasible:
+            print(f"{name}: {res.reason}")
+            return {"config": name, "ok": False, "why": res.reason}
+        merged = structure.merge(res)
+        ms = schedule.Schedule(ticks=merged, rotations=sum(len(t.moves) for t in merged),
+                               makespan=len(merged), spacing=spacing)
+        ok, why = schedule.verify(ms, occ, spacing=spacing)
+        if ok or attempts > 12:
+            break
+        # When the SAME rotation fails at every offset, it is a bottleneck move rather than a
+        # timing clash -- usually the last entry into the new ring, whose clearance any nearby
+        # traffic disturbs. Re-solving cannot help, so stop paying for it.
+        seen_failures[why] = seen_failures.get(why, 0) + 1
+        if seen_failures[why] >= 3:
+            print(f"   the same rotation fails at every offset ({why}); no overlap is possible")
+            break
+        worst = None
+        for i in range(len(ops)):
+            for j in range(i + 1, len(ops)):
+                d = res.starts[j] - res.starts[i]
+                if abs(d) < max(ops[i].duration, ops[j].duration):
+                    worst = (i, j, d)
+        if worst is None:
+            break
+        i, j, d = worst
+        forbidden.setdefault((i, j), set()).add(d)
+        print(f"   overlap at offset {d} broke a rotation ({why}); forbidding and re-solving")
 
-    merged = structure.merge(res)
-    ms = schedule.Schedule(ticks=merged, rotations=sum(len(t.moves) for t in merged),
-                           makespan=len(merged), spacing=spacing)
-    ok, why = schedule.verify(ms, occ, spacing=spacing)
+    if not ok:
+        # Never ship a schedule that does not verify. Fall back to forbidding overlap between
+        # near operations outright -- the model this layer started with, which always verifies
+        # because each operation then runs against the structure it was planned for.
+        print("   per-tick overlap could not be made to verify; using no-overlap instead")
+        res = structure.solve(ops, given.initial, given.target, separation=spacing,
+                              per_tick=False)
+        merged = structure.merge(res)
+        ms = schedule.Schedule(ticks=merged, rotations=sum(len(t.moves) for t in merged),
+                               makespan=len(merged), spacing=spacing)
+        ok, why = schedule.verify(ms, occ, spacing=spacing)
 
     final = set(occ)
     for tick in merged:

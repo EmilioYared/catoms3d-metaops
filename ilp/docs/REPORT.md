@@ -265,8 +265,22 @@ the TIME HORIZON. Until it existed they simply queued, even when they could not 
 All five verified move by move and checked to finish on the target cells. configManualMulti is
 the case this layer is for: two chains that never touch, both starting at tick 0.
 
-Three of five gain nothing, and the solver PROVES it rather than failing to find something --
-their operations share a corridor, so R1 between operations forbids overlap. That is the
+Interference is tested PER TICK, not per operation: for each relative start offset, do the two
+operations actually put catoms together at the same moment? Only clashing offsets are forbidden,
+so operations sharing a corridor can still overlap where their traffic does not coincide.
+
+**Reach is radius 3, not the separation, and getting that wrong hid a bug.** Measuring at the
+separation distance made configTwoSrcTwoDst schedule in 113 ticks instead of 212 -- which looked
+like a big win and was not: the merged schedule failed verification at tick 56. Two operations
+can satisfy R1 perfectly and still break each other's CLEARANCE, since rotation legality depends
+on the occupancy in a ball of radius 3 around the mover. With the correct reach the overlap
+disappears and the schedule verifies.
+
+So three of five gain nothing, now established by TEST rather than by a conservative rule: every
+offset was tried and each breaks the same rotation -- the last entry into the new ring, whose
+clearance any nearby traffic disturbs. Anything that slips past the offset test is caught by
+verifying the merged schedule, which forbids that arrangement and re-solves; if nothing
+verifies, it falls back to no overlap. An unverified schedule is never returned. That is the
 argument for the remaining step: if time is what matters, `mm.py` choosing pairings by transport
 leaves value on the table. Costing its edges in ticks rather than hops is not yet done.
 

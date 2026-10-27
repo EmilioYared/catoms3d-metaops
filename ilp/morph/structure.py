@@ -83,6 +83,44 @@ class StructureSchedule:
 
 # ---------------------------------------------------------------- structure of the problem
 
+def offset_conflicts(a: Operation, b: Operation, separation: int,
+                     lo: Optional[int] = None, hi: Optional[int] = None) -> Set[int]:
+    """Relative start offsets at which these two operations may NOT be run.
+
+    The blanket test below asks whether the two operations come near each other ANYWHERE, which
+    conflates sharing a corridor with using it at the same moment. Two operations can pass
+    through the same cells minutes apart and never interact. This asks the sharper question:
+    for each possible offset `d = start(b) - start(a)`, is there any single tick at which the
+    two put catoms into the same cell, or within `separation` hops of each other?
+
+    Only offsets that actually clash are forbidden, so operations sharing a corridor can still
+    overlap wherever their traffic does not coincide. Clearance effects -- one operation's
+    catom removing a pivot the other needed -- are not visible here; those are caught by
+    verifying the merged schedule, and a failure is fed back as another forbidden offset.
+    """
+    lo = -len(b.ticks) if lo is None else lo
+    hi = len(a.ticks) if hi is None else hi
+    # Radius 3, not the separation: whether a rotation is legal depends on the occupancy in a
+    # ball of that size around the mover, so two operations whose catoms come within 3 cells at
+    # the same tick can break each other's clearance even when R1 itself is satisfied. Using
+    # the separation alone here let an illegal overlap through, caught by the merged verify.
+    reach = max(separation, 3)
+    # cells each operation touches at each of its own ticks
+    at_a = [set(c for _, f, t in tk.moves for c in (f, t)) for tk in a.ticks]
+    at_b = [set(c for _, f, t in tk.moves for c in (f, t)) for tk in b.ticks]
+    bad: Set[int] = set()
+    for d in range(lo, hi + 1):
+        for ka, ca in enumerate(at_a):
+            kb = ka - d
+            if not (0 <= kb < len(at_b)):
+                continue
+            cb = at_b[kb]
+            if any(mm_ops.hop_distance(p, q) <= reach for p in ca for q in cb):
+                bad.add(d)
+                break
+    return bad
+
+
 def interferes(a: Operation, b: Operation, separation: int) -> bool:
     """True if these two operations are too close to run at the same time.
 
@@ -144,7 +182,9 @@ def precedences(ops: Sequence[Operation], initial: Iterable[MM],
 # ---------------------------------------------------------------- the schedule
 
 def solve(ops: Sequence[Operation], initial: Iterable[MM], target: Iterable[MM],
-          separation: int = 1, time_limit: float = 120.0) -> StructureSchedule:
+          separation: int = 1, time_limit: float = 120.0,
+          per_tick: bool = True,
+          forbidden: Optional[Dict[Tuple[int, int], Set[int]]] = None) -> StructureSchedule:
     """Least-makespan schedule of the given operations.
 
     Formulated time-indexed and solved exactly: `x[o][t]` says operation o starts at tick t,
@@ -159,8 +199,21 @@ def solve(ops: Sequence[Operation], initial: Iterable[MM], target: Iterable[MM],
         return res
     res.sequential = sum(o.duration for o in ops)
     prec = precedences(ops, initial, target)
-    clash = [(i, j) for i in range(n) for j in range(i + 1, n)
-             if interferes(ops[i], ops[j], separation)]
+    # Per-tick conflicts by default: forbid only the relative offsets that actually put the two
+    # operations' catoms together, instead of forbidding overlap outright.
+    clash: List[Tuple[int, int]] = []
+    offsets: Dict[Tuple[int, int], Set[int]] = {}
+    for i in range(n):
+        for j in range(i + 1, n):
+            if not interferes(ops[i], ops[j], separation):
+                continue                                # nowhere near each other at all
+            if per_tick:
+                offsets[(i, j)] = offset_conflicts(ops[i], ops[j], separation)
+            else:
+                clash.append((i, j))
+    if forbidden:
+        for key, extra in forbidden.items():
+            offsets.setdefault(key, set()).update(extra)
 
     # No schedule beats the longest chain of things that must happen in order, nor the longest
     # single operation.
@@ -221,6 +274,17 @@ def solve(ops: Sequence[Operation], initial: Iterable[MM], target: Iterable[MM],
             row[xi(j, t)] = -float(t)
         A_ub.append(row)
         b_ub.append(-float(ops[i].duration))
+
+    for (i, j), bad in offsets.items():                        # forbid only clashing offsets
+        for t in range(H):
+            for d in bad:
+                u = t + d
+                if 0 <= u < H:
+                    row = np.zeros(nvars)
+                    row[xi(i, t)] = 1.0
+                    row[xi(j, u)] = 1.0
+                    A_ub.append(row)
+                    b_ub.append(1.0)
 
     for i, j in clash:                                         # never active at the same tick
         for t in range(H):
