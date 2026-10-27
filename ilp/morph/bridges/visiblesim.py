@@ -44,7 +44,22 @@ def export(plan: Dict, out_dir: str, name: str) -> Tuple[str, str]:
     gy = max(c[1] for c in allc) + MARGIN
     gz = max(c[2] for c in allc) + MARGIN
 
-    cx, cy, cz = gx / 2.0, gy / 2.0, max(c[2] for c in allc) / 2.0
+    # The camera works in WORLD coordinates, not grid cells. Writing cell indices here aimed it
+    # a few units from the origin and cut most of the structure out of frame -- invisible for a
+    # long time because the replays all ran headless. One block is BLOCK units across, and FCC
+    # layers are sqrt(2)/2 of that apart in z.
+    BLOCK = 10.0
+    ZSTEP = BLOCK * 2 ** -0.5
+    # Aim at the middle of the modules themselves, not the middle of the grid: the grid has a
+    # margin of free cells all round, so halving it points the camera low and clips the top.
+    def world(c):
+        off = 1.0 if c[2] % 2 else 0.5
+        return ((c[0] + off) * BLOCK, (c[1] + off) * BLOCK, (c[2] + 0.5) * ZSTEP)
+
+    pts = [world(c) for c in allc]
+    cx, cy, cz = (sum(sorted(p[i] for p in pts)[k] for k in (0, -1)) / 2 for i in range(3))
+    span = max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
+    dist = span * 2.4
     os.makedirs(out_dir, exist_ok=True)
 
     cfg = os.path.join(out_dir, f"{name}_config.xml")

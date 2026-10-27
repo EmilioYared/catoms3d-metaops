@@ -411,6 +411,46 @@ def section_choreography(quick: bool) -> None:
                   lib.hits == h0,
                   "full-scope keys cover the whole occupancy, so optimality is never assumed")
 
+    # Concurrency. Minimising rotations is indifferent to timing, so that choreography is
+    # sequential and R1 never binds. The scheduler targets the time horizon instead, and the
+    # thing worth checking is that its schedules are legal move by move -- a schedule is only
+    # worth having if every rotation in it is possible at the moment it happens.
+    from morph import schedule as sched_mod
+
+    if ops is not None:
+        src0, bld0, t0 = ops.transfers[0]
+        ring0b, site0b = repost.catoms_of(src0), repost.catoms_of(bld0)
+        occ0b = set()
+        for m in given.initial:
+            occ0b |= repost.catoms_of(m)
+        order0 = [l.end for l in t0.legs]
+        starts0 = [l.start for l in t0.legs]
+        results = {}
+        for sp in ([0, 2] if quick else [0, 1, 2, 3]):
+            sc = sched_mod.plan_concurrent(occ0b, ring0b, site0b, spacing=sp,
+                                           build_order=order0, starts=starts0)
+            if not sc.feasible:
+                check(f"concurrent schedule at separation {sp}", False, sc.reason)
+                continue
+            ok, why = sched_mod.verify(sc, occ0b, spacing=sp)
+            check(f"concurrent schedule at separation {sp} is legal move by move", ok,
+                  f"{sc.rotations} rotations in {sc.makespan} ticks (floor {sc.lower_bound}), "
+                  f"up to {sc.max_concurrent} moving at once" + (f" -- {why}" if not ok else ""))
+            results[sp] = sc
+        if 0 in results:
+            check("concurrency shortens the schedule",
+                  results[0].makespan < t0.rotations,
+                  f"{t0.rotations} ticks sequential -> {results[0].makespan} ticks concurrent, "
+                  f"at {results[0].rotations - t0.rotations} extra rotation(s)")
+        if 0 in results and max(results) > 0:
+            widest = results[max(results)]
+            check("the separation rule binds: widening it reduces concurrency",
+                  widest.max_concurrent < results[0].max_concurrent
+                  and widest.makespan > results[0].makespan,
+                  f"separation 0 moves up to {results[0].max_concurrent} at once in "
+                  f"{results[0].makespan} ticks; separation {max(results)} only "
+                  f"{widest.max_concurrent}, in {widest.makespan}")
+
     # The remaining configurations are expensive to re-derive; check the recorded run instead.
     rec = ILP / "docs" / "choreography.json"
     if rec.exists():

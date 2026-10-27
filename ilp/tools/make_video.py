@@ -102,6 +102,11 @@ def main() -> int:
     ap.add_argument("--fps", type=int, default=12)
     ap.add_argument("--scale", type=float, default=0.5, help="resize factor (default 0.5)")
     ap.add_argument("--stride", type=int, default=1, help="keep every Nth frame")
+    ap.add_argument("--distinct", action="store_true",
+                    help="keep only frames that differ from the one before. The simulator "
+                         "renders roughly one frame per planned step, so a fast schedule "
+                         "yields a handful of real states buried in hundreds of copies; "
+                         "this keeps the states and drops the duplicates.")
     ap.add_argument("--mp4", action="store_true", help="also write an mp4 if ffmpeg is present")
     args = ap.parse_args()
 
@@ -119,6 +124,16 @@ def main() -> int:
             print(f"  skip {folder.name}: not a directory")
             continue
         frames = load_frames(folder, args.scale, args.stride)
+        if args.distinct and frames:
+            kept, prev = [], None
+            for f in frames:
+                b = f.tobytes()
+                if b != prev:
+                    kept.append(f)
+                    prev = b
+            print(f"  ({len(frames) - len(kept)} duplicate frame(s) dropped, "
+                  f"{len(kept)} distinct state(s) kept)")
+            frames = kept
         if not frames:
             print(f"  skip {folder.name}: no frames")
             continue

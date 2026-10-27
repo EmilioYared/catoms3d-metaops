@@ -1,7 +1,7 @@
 # rePoSt manual mode — integration, exact planning, and findings
 
 Everything here is reproduced by `python prove.py`, which re-derives each result and prints PASS
-or FAIL. **Last run: 41/41 checks passed in 215 seconds.**
+or FAIL. **Last run: 47/47 checks passed in 308 seconds.**
 
 ---
 
@@ -202,6 +202,41 @@ carries over. Over the nine transfers: 9 derivations without a library, **7** wi
 (optimality kept), 6 with the loose one (optimality not claimed). The loose key buys one
 derivation out of nine and costs the guarantee, so the strict key is the default.
 `configBehindLine`, being byte-identical to `configTwoSrcTwoDst`, replays in full: 110 s to 0 s.
+
+### Moving several catoms at once
+
+Minimising total rotations says nothing about WHEN they happen, so the choreography above is
+sequential: 148 rotations means 148 ticks, when the longest single journey is only 16. It also
+means R1 -- which limits how close two SIMULTANEOUSLY moving catoms may be -- never binds.
+
+`morph/schedule.py` targets the time horizon instead. Two things had to be got right:
+
+- **Pre-computed paths cannot just be slid around in time.** Compacting the proven choreography
+  deadlocked within twenty ticks with every catom stuck: each path was derived against a
+  different occupancy, so moving a catom earlier removes a pivot a later rotation needed.
+  Routes are re-derived against the live structure every tick.
+- **The ring still seals.** Letting each catom take the nearest target strands the tenth; sending
+  them all at the single open cell jams the destination. Each catom gets its own target in the
+  order the sequential solve proved workable, and approaches but does not enter until its turn.
+
+Measured on configManual's operation, every schedule verified move by move:
+
+| separation x | rotations | ticks | most moving at once | verified |
+|---|---|---|---|---|
+| sequential | **148** (proven fewest) | 148 | 1 | yes |
+| 0 | 172 | **56** | 6 | yes |
+| 1 | 191 | 86 | 5 | yes |
+| 2 | 178 | 90 | 4 | yes |
+| 3 | 190 | 127 | 3 | yes |
+
+No schedule can finish under 16 ticks, so 56 is not optimal, but it is 2.6x shorter than moving
+one catom at a time. R1 now does visible work: widening it from 0 to 3 drops the most that can
+move together from six to three and stretches the schedule from 56 to 127 ticks. The cost is
+rotations -- 172 against 148, about 16% more. The two objectives trade against each other.
+
+Every move is re-derived from the rules at the moment it is performed, so a schedule cannot
+contain an impossible rotation. If the greedy jams, the remainder is finished one catom at a
+time, which always works; at separation 1 that fallback handled the last 18 rotations.
 
 **What is not claimed:** optimality is per operation. The order of operations and the pairing of
 sources to build cells are chosen for feasibility, not searched, so the totals are sums of

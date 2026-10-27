@@ -128,3 +128,24 @@ derives plans with exactly his hop counts (5, 12, 5, 10, 8), every one satisfyin
 USAGE.md, and every one matching the assignment lower bound -- so his plans were optimal and ours
 proves it. On new problems the bound is not always tight; a 7-MM case needs 12 hops where the
 bound says 10, which is the merge-not-split rule costing two hops.
+
+## Catom-level planning and scheduling
+
+| module | what it does |
+|---|---|
+| `morph/catoms_rules.py` | exact port of `Catoms3DMotionEngine::canMoveTo` -- the rule everything rests on |
+| `morph/mm.py` | meta-module flow planner; minimises transfer hops, generates rePoSt manual-mode plans |
+| `morph/mm_ops.py` | the catom choreography inside one operation: peel, traverse, assemble, in the fewest rotations |
+| `morph/oplib.py` | records each derived operation and replays it (0.012 s instead of ~100 s) |
+| `morph/schedule.py` | moves several catoms at once, minimising ticks rather than rotations |
+
+```
+python prove.py                            # every claim, re-derived
+python tools/catom_choreography.py         # choreography for all five configs -> docs/choreography.json
+python tools/record_choreography.py --config configManual --spacing 0 --record
+python tools/make_showreel.py              # all recordings -> docs/showreel.mp4
+```
+
+Two objectives, and they trade against each other: `mm_ops` gives the provably fewest rotations
+(148 for one operation, but 148 ticks), `schedule` gives a far shorter makespan (56 ticks) at
+about 16% more rotations. Pick per the robot, not per the solver.
