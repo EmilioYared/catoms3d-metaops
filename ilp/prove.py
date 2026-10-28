@@ -149,17 +149,29 @@ def section_mm(quick: bool) -> None:
     check("a new problem, built only upward", res is not None and not repost.validate(res.plan),
           f"{res.hops} hops, bound {res.lower_bound}, rules OK" if res else "no plan")
 
-    # the build-direction restriction is not decorative: this one is only solvable if sideways
-    # builds are allowed, and those were measured to hang rather than fail cleanly
+    # The build-direction restriction is not decorative, and it is asymmetric. Measured against
+    # rePoSt: RIGHT (+x) at odd z reaches the target shape exactly; RIGHT at even z hangs; LEFT
+    # (-x) produces no final shape at even z and, worse, COMPLETES with the wrong shape at odd
+    # z. So "odd_z" means RIGHT only. These check that the policy actually enforces that.
     A2 = [(0, 0, z) for z in range(5)] + [(1, 0, 0), (2, 0, 0)]
-    B2 = [(0, 0, z) for z in range(5)] + [(-1, 0, 2), (-1, 0, 3)]
-    safe = mm.solve(A2, B2, verbose=False)
-    loose = mm.solve(A2, B2, lr_policy="odd_z", verbose=False)
-    check("the build-direction restriction binds",
-          safe is None and loose is not None,
-          f"needs a sideways build: no plan under the safe default, "
-          f"{loose.hops if loose else '-'} hops with lr_policy=odd_z "
-          f"(bound {loose.lower_bound if loose else '-'}; the gap is the one-next-per-MM rule)")
+    B2 = [(0, 0, z) for z in range(5)] + [(-1, 0, 2), (-1, 0, 3)]   # needs LEFT
+    check("a plan needing a LEFT build is refused by default",
+          mm.solve(A2, B2, verbose=False) is None,
+          "sideways builds are off unless asked for")
+    check("a plan needing a LEFT build is still refused at odd z",
+          mm.solve(A2, B2, lr_policy="odd_z", verbose=False) is None,
+          "LEFT at odd z completes with the WRONG shape, so odd_z permits RIGHT only")
+    check("it is allowed only when every restriction is waived",
+          mm.solve(A2, B2, lr_policy="always", verbose=False) is not None,
+          "lr_policy=always exists for experiments, and is never the default")
+
+    # RIGHT at odd z is the one sideways build that works, so the policy must permit it.
+    A3 = [(0, 0, 0), (0, 0, 1), (0, 0, 2), (0, 0, 3), (1, 0, 1)]
+    B3 = [(0, 0, 0), (0, 0, 1), (0, 0, 2), (1, 0, 1), (2, 0, 1)]    # needs RIGHT at odd z
+    check("a plan needing RIGHT at odd z is permitted at odd z",
+          mm.solve(A3, B3, verbose=False) is None
+          and mm.solve(A3, B3, lr_policy="odd_z", verbose=False) is not None,
+          "measured against rePoSt: reaches the target shape, 0 missing, 0 unexpected")
 
 
 # ---------------------------------------------------------------- 4. format compatibility

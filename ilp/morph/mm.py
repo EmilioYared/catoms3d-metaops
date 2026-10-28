@@ -84,15 +84,23 @@ def build_allowed(builder: MM, cell: MM, allow_front: bool = False,
         FRONT (-y) NOT implemented. setOperation handles LEFT/BACK/UP/DOWN/RIGHT for a source
                    and asserts on anything else, so a FRONT build dies at
                    rePoStBlockCode.cpp:305. Hence `allow_front=False` by default.
-        LEFT (-x)  USAGE.md says these work at odd z. Measured, a LEFT build at odd z does not
-                   abort -- it HANGS: configLineMove and configManualMulti both ran past 300s
-                   with no progress when our solver chose (0,0,3) -> (-1,0,3) instead of his
-                   (-1,0,2) -> (-1,0,3). None of his examples builds sideways at all.
-        RIGHT (+x) handled by setOperation but never exercised; treated as LEFT until tested.
+        LEFT (-x)  BROKEN at both parities, and worst at odd z. At even z the run produces no
+                   final configuration at all. At odd z it COMPLETES and prints "End of
+                   simulation" while landing on the wrong shape: in the minimal test it also
+                   dismantled (2,0,0) and built (0,0,0), neither of which the plan asked for.
+                   In larger configurations it instead hangs -- configLineMove and
+                   configManualMulti both ran past 300s with no progress. A silent wrong answer
+                   is the worst of those outcomes, so LEFT is never allowed.
+        RIGHT (+x) WORKS at odd z, and USAGE.md was right about it: the minimal test reaches
+                   the target shape exactly, 50 catoms, 0 missing and 0 unexpected. At even z
+                   it hangs. We had assumed it behaved like LEFT and refused it without ever
+                   checking; that was our gap, not the supplied code's.
 
-    So `lr_policy` defaults to "never". "odd_z" follows the documentation and "always" ignores
-    the restriction; both are opt-in, because the failure mode is a hung run rather than a clean
-    error, and a hang is far more expensive to diagnose than a refusal.
+    So `lr_policy` defaults to "never". "odd_z" now means RIGHT at odd z ONLY -- it used to
+    follow USAGE.md and permit LEFT there too, which the measurements above show produces a
+    silently wrong shape. "always" ignores every restriction and exists for experiments. Both
+    are opt-in, because the failure modes are a hang or a wrong answer rather than a clean
+    error, and either is far more expensive to diagnose than a refusal.
     """
     d = direction(builder, cell)
     if d == "?":
@@ -104,7 +112,8 @@ def build_allowed(builder: MM, cell: MM, allow_front: bool = False,
     if lr_policy == "always":
         return True
     if lr_policy == "odd_z":
-        return builder[2] % 2 != 0
+        # RIGHT only: LEFT at odd z completes and lands on the wrong shape (see above).
+        return d == "RIGHT" and builder[2] % 2 != 0
     return False
 
 

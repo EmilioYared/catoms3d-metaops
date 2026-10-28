@@ -430,23 +430,52 @@ the two metrics agree, so well-formed structures behave exactly as before.
 
 == The build-direction table
 
-Every direction below was tested against rePoSt rather than taken on faith.
+Every direction below was tested against rePoSt rather than taken on faith. The sideways cases
+were tested at *both* parities of $z$, because `USAGE.md` says their rules depend on it — and
+it is right that they do, though not in the way a single row can express.
 
 #tbl(
   columns: (auto, 1fr, 1fr),
   table.hline(stroke: 0.7pt + accent.lighten(40%)),
   [Direction], [`USAGE.md` says], [Measured],
   table.hline(stroke: 0.5pt + rule),
-  [UP, DOWN], [work broadly], [#verdict[confirmed] — all five examples],
-  [BACK ($+y$)], [works broadly], [#verdict[confirmed] — forced BACK build reaches target, 40/40 catoms],
-  [FRONT ($-y$)], [—], [#bad[not implemented.] `setOperation` handles LEFT/BACK/UP/DOWN/RIGHT for a source and asserts on the rest, so a FRONT build dies at `rePoStBlockCode.cpp:305`],
-  [LEFT ($-x$)], [“rules for odd $z$”], [#bad[hangs] at odd $z$ — no abort, no error, no progress],
-  [RIGHT ($+x$)], [“rules for odd $z$”], [handled in code, #text(fill: muted)[never exercised]],
+  [UP, DOWN], [work broadly], [#verdict[confirmed] — used by all five examples],
+  [BACK ($+y$)], [works broadly], [#verdict[confirmed] — a forced BACK build reaches the target, 40/40 catoms],
+  [FRONT ($-y$)], [—], [#bad[not implemented.] `setOperation` handles LEFT/BACK/UP/DOWN/RIGHT
+     for a source and asserts on anything else, so a FRONT build dies at
+     `rePoStBlockCode.cpp:305`],
+  [RIGHT ($+x$)], [“rules for odd $z$”], [#verdict[works at odd $z$] — reaches the target shape
+     exactly, 50 catoms, 0 missing, 0 unexpected. #bad[Hangs at even $z$.]],
+  [LEFT ($-x$)], [“rules for odd $z$”], [#bad[broken at both.] At even $z$ the run produces no
+     final configuration. At odd $z$ it #bad[completes with the wrong shape]],
   table.hline(stroke: 0.7pt + accent.lighten(40%)),
 )
 
-A hang is far more expensive to diagnose than a refusal, so the planner refuses
-sideways builds by default and makes them opt-in.
+Three things follow, and the first is a correction to our own work.
+
+*RIGHT works, and we had been refusing it.* It is implemented at `rePoStBlockCode.cpp:299`, and
+`USAGE.md` was right about it. We assumed it behaved like LEFT and disabled it without ever
+running it — the planner's own comment said "treated as LEFT until tested". It now permits
+RIGHT at odd $z$. That gap was ours, not the supplied code's.
+
+*LEFT at odd $z$ is the worst failure in this work.* It does not hang and it does not abort: it
+runs to completion, prints `End of simulation`, and lands on the wrong shape. In the minimal
+test it additionally dismantled the meta-module at $(2,0,0)$ and built one at $(0,0,0)$, neither
+of which the plan asked for. A run that fails loudly costs an afternoon; a run that succeeds
+quietly and is wrong can cost much more, and it is the reason this report judges every execution
+by the exported final shape rather than by the simulator's farewell message.
+
+*The two sideways directions are not a single rule.* `USAGE.md` groups LEFT and RIGHT under one
+heading, but at the same parity they behave differently — RIGHT reaches the target at odd $z$
+where LEFT corrupts it. Whatever the parity condition is protecting, it is not symmetric in $x$.
+
+#note(color: accent2)[What our planner does about it][
+  `lr_policy` defaults to `"never"`. `"odd_z"` now means *RIGHT at odd $z$ only* — it previously
+  followed `USAGE.md` and allowed LEFT there too, which these measurements show produces a
+  silently wrong shape. `"always"` waives every restriction and exists for experiments. A hang
+  or a wrong answer is far more expensive to diagnose than a refusal, so the restrictive default
+  stays.
+]
 
 == The order of `MMBlockList` is significant
 

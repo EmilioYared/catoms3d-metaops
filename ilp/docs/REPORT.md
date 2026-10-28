@@ -66,19 +66,31 @@ exists both ways the two metrics agree, so well-formed structures behave exactly
 
 ## 3. Three things in the documentation that do not match the code
 
-**The build-direction table in USAGE.md is wrong in both directions.** Every direction below was
-tested against rePoSt rather than taken on faith:
+**The build-direction table in USAGE.md needs correcting, and so did ours.** Every direction was
+tested against rePoSt, the sideways ones at BOTH parities of z:
 
 | direction | USAGE.md | measured |
 |---|---|---|
 | UP, DOWN | work broadly | confirmed — all five examples |
 | BACK (+y) | works broadly | confirmed — forced BACK build reaches target (40/40 catoms) |
 | FRONT (−y) | — | **not implemented.** `setOperation` handles LEFT/BACK/UP/DOWN/RIGHT for a source and asserts on the rest, so a FRONT build dies at rePoStBlockCode.cpp:305 |
-| LEFT (−x) | "rules for odd z" | **hangs** at odd z — no abort, no error, just no progress |
-| RIGHT (+x) | "rules for odd z" | handled in code, never exercised |
+| RIGHT (+x) | "rules for odd z" | **works at odd z** — reaches the target shape, 50 catoms, 0 missing, 0 unexpected. **Hangs at even z.** |
+| LEFT (−x) | "rules for odd z" | **broken at both.** No final configuration at even z; at odd z it **completes with the WRONG shape** |
 
-A hang is much more expensive to diagnose than a refusal, so our planner refuses sideways builds
-by default and makes them opt-in.
+Three conclusions:
+
+- **RIGHT works, and we had been wrongly refusing it.** It is implemented at line 299 and
+  USAGE.md was right. We assumed it behaved like LEFT and disabled it without testing — our own
+  comment said "treated as LEFT until tested". That gap was ours, not the supplied code's.
+- **LEFT at odd z is the worst failure found in this work.** It does not hang or abort: it runs
+  to completion, prints `End of simulation`, and lands on the wrong shape — in the minimal test
+  it also dismantled (2,0,0) and built (0,0,0), neither of which the plan asked for. This is why
+  every execution here is judged by the exported final shape, not the farewell message.
+- **LEFT and RIGHT are not one rule.** USAGE.md groups them, but at the same parity RIGHT
+  reaches the target where LEFT corrupts it. The parity condition is not symmetric in x.
+
+Our `lr_policy` defaults to `never`; `odd_z` now means RIGHT at odd z ONLY (it used to follow
+USAGE.md and allow LEFT there too); `always` waives everything and is for experiments.
 
 **The order of `MMBlockList` is significant.** `Init::buildInitialMap` treats `map[0]` specially:
 the first entry becomes the origin meta-module placed at the bootstrap seed, and the placement
