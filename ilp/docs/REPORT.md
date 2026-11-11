@@ -329,6 +329,47 @@ The weakness is that the guarantees are per layer, not global: `mm.py` chooses W
 by transport, `structure.py` only WHEN. If the time horizon is the real objective, costing
 `mm.py`'s edges in ticks rather than hops is the remaining step.
 
+## 4e. What the hand-authored rules cost, measured
+
+rePoSt already carries a choreography for every meta-module operation: `localRules.hpp` is 481 KB
+of **87 hand-written tables, ~5000 `LocalMovement(from, to, state)` entries**, in meta-module
+relative coordinates (`relativePos() = position - seedPosition`). That is the same object
+`mm_ops` derives, so the two compare directly.
+
+Both run the SAME plan (ours are identical to his, edge for edge) from the same start to the
+same verified final shape. Only the catom motion differs:
+
+| configuration | rePoSt's local rules | ours | above the floor |
+|---|---|---|---|
+| configManual | 528 | **148** | 3.57x |
+| configLineMove | 1248 | **381** | 3.28x |
+| configManualMulti | 1034 | **296** | 3.49x |
+| configTwoSrcTwoDst | 834 | **256** | 3.26x |
+| configBehindLine | 834 | **256** | 3.26x |
+
+Ours are proven minimal, so the honest claim is not "three times better" but **the hand-authored
+rules run 3.3-3.6x above the theoretical floor**, consistently enough to be systematic.
+
+**Why, and why it isn't a criticism.** His modules know only their neighbourhood, so catoms are
+RELAYED -- handed from one meta-module to the next, each intermediate's own catoms moving too
+(the `Transfer_*` tables). Ours ROUTES: the same ten catoms travel the whole way, because the
+planner sees the whole structure. The factor is **the measured price of locality**, which is the
+trade rePoSt makes deliberately and correctly for hardware with no central planner.
+
+Hand-authored vs derived, and distributed vs centralised, are independent axes. His is
+hand-authored + distributed; ours is derived + centralised. **Derived + distributed** is
+unoccupied: generate the tables by search, ship them to run as his do. Keeps his runtime
+properties, removes the gaps, proves each entry minimal.
+
+**Two VisibleSim defects found in the process** (neither is rePoSt's; both patched):
+
+- **Catoms3D rotations were never counted.** `incMotionCount()` is called from
+  translationEvents and teleportationEvents but not from catoms3DRotationEvents. A Catoms3D
+  module moves only by rotating, so every run reported zero motions.
+- **The statistics were discarded.** `printStats()` runs AFTER `glutLeaveMainLoop()`, which
+  aborts in headless mode. This report previously called that teardown crash cosmetic; it was
+  not -- it threw away the statistics on every headless run.
+
 ## 5. Two changes inside VisibleSim
 
 Both applied by scripts in `ilp/patches/`, idempotent and reversible.

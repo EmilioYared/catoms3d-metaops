@@ -900,6 +900,75 @@ reconfiguration finishes in 86 ticks instead of 148 — against 296 if one catom
   the remaining step, and these numbers are the evidence for whether it is worth taking.
 ]
 
+= What the hand-authored rules cost, measured <handwritten>
+
+rePoSt already contains a choreography for every meta-module operation. `localRules.hpp` is
+481 KB holding *87 hand-written tables and about 5000 movements*, one table per combination of
+meta-module shape, operation, direction, $z$ parity and the side material arrives from. A row is
+a literal instruction — `LocalMovement(from, to, state)` — in coordinates relative to the
+meta-module, since `relativePos()` is `position - seedPosition`.
+
+That is the same object `mm_ops` derives. So the two can be compared directly, and the question
+"is the ILP worth anything here?" has a number rather than an opinion.
+
+== The measurement
+
+Both run the *same plan* — @mmplanner showed our meta-module plans are identical to his, edge
+for edge — from the same start to the same verified final shape. Only the catom motion differs.
+
+#tbl(
+  columns: (1fr, auto, auto, auto),
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+  [Configuration], [rePoSt's local rules], [Our choreography], [Above the floor],
+  table.hline(stroke: 0.5pt + rule),
+  [`configManual`],       [528],  [*148*], [3.57#sym.times],
+  [`configLineMove`],     [1248], [*381*], [3.28#sym.times],
+  [`configManualMulti`],  [1034], [*296*], [3.49#sym.times],
+  [`configTwoSrcTwoDst`], [834],  [*256*], [3.26#sym.times],
+  [`configBehindLine`],   [834],  [*256*], [3.26#sym.times],
+  table.hline(stroke: 0.7pt + accent.lighten(40%)),
+)
+
+Our figures are proven minimal, so the honest statement is not that our planner is three times
+better. It is that *the hand-authored rules run 3.3 to 3.6 times above the theoretical floor* —
+and the consistency of that ratio says it is systematic, not incidental.
+
+== Why, and why it is not a criticism
+
+The two do not move material the same way. His modules know only their own neighbourhood, so
+catoms are *relayed*: handed from one meta-module to the next, with each intermediate's own
+catoms moving as well. That is what the `Transfer_*` tables are for. Ours *routes*: the same ten
+catoms travel the whole way, because the planner can see the entire structure.
+
+So the factor is not waste. It is *the measured price of locality* — what distributed operation
+costs when global knowledge is refused, which is the trade rePoSt makes deliberately and
+correctly for hardware that has no central planner.
+
+#note[The quadrant worth occupying][
+  Hand-authored versus derived, and distributed versus centralised, are independent axes. His
+  is hand-authored and distributed; ours is derived and centralised. Nothing prevents *derived
+  and distributed*: generating the local-rule tables by search and shipping them to run exactly
+  as his do. That would keep his runtime properties — no central planner, no global knowledge,
+  no compute on the module — while removing the gaps and proving each entry minimal. Our
+  operation library already stores operations in a canonical frame, which is most of what such
+  a conversion needs.
+]
+
+== Two defects in VisibleSim found in the process
+
+Neither belongs to rePoSt. Both are in the simulator, and both are patched in `ilp/patches/`.
+
+*Catoms3D rotations were never counted.* `StatsCollector::incMotionCount()` is called from
+`translationEvents.cpp` and `teleportationEvents.cpp` but not from `catoms3DRotationEvents.cpp`.
+A Catoms3D module moves only by rotating, so every Catoms3D run reported zero motions — the
+statistic measured nothing at all for the one robot whose entire repertoire is rotation.
+
+*The statistics were being discarded.* `printStats()` is called after `glutLeaveMainLoop()`,
+which in headless mode aborts the process because there is no GLUT context. This report
+previously described that teardown crash as cosmetic, on the grounds that it happens after the
+configuration is exported. That was wrong: it was throwing away the statistics on every headless
+run, which is why there had never been a number to compare against.
+
 = Every approach tried, and which one to keep <comparison>
 
 Nine formulations were built over the course of this work, at three levels of abstraction and
@@ -1123,9 +1192,9 @@ Stated plainly, and in the order it should be addressed.
   [3.], [*RIGHT ($+x$) build direction untested.* It is handled in `setOperation`
         but has never been exercised, leaving one cell of the direction table
         unverified.], [small],
-  [4.], [*Teardown crash in headless mode.* freeglut's `glutLeaveMainLoop` is
-        called without `glutInit`. It occurs after the export completes, so it
-        affects no result, but it is untidy.], [cosmetic],
+  [4.], [#strike[*Teardown crash in headless mode.*] Resolved, and it was not cosmetic as
+        previously recorded: `printStats()` ran after the aborting `glutLeaveMainLoop()`, so
+        every headless run discarded its statistics. See @handwritten.], [done],
   table.hline(stroke: 0.7pt + accent.lighten(40%)),
 )
 

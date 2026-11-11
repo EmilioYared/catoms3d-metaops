@@ -8,6 +8,8 @@
  */
 
 #include "catoms3DRotationEvents.h"
+#include "stats/statsCollector.h"
+#include "stats/statsIndividual.h"
 #include "catoms3DWorld.h"
 #include "catoms3DMotionEngine.h"
 #include "../../replay/replayExporter.h"
@@ -328,6 +330,11 @@ Catoms3DRotationEndEvent::~Catoms3DRotationEndEvent() {
 }
 
 void Catoms3DRotationEndEvent::consume() {
+    // [ilp] count rotations: VisibleSim counts translations and teleportations but not
+    // rotations, so a Catoms3D run reported zero motions. A Catoms3D module moves ONLY by
+    // rotating, so this is the only motion statistic that means anything for it.
+    StatsCollector::getInstance().incMotionCount();
+    StatsIndividual::incMotionCount(concernedBlock->stats);
     EVENT_CONSUME_INFO();
     Catoms3DBlock *rb = (Catoms3DBlock *) concernedBlock;
     rb->setState(BuildingBlock::State::ALIVE);

@@ -187,12 +187,15 @@ void *CPPScheduler::startPaused(/*void *param*/) {
         }
         getWorld()->onEndOfSimulation();
 
+        // [ilp] stats before teardown: in headless mode there is no GLUT context, so
+        // glutLeaveMainLoop() aborts the process and printStats() below never ran. The
+        // statistics were being computed and then discarded on every headless run.
+        printStats();
+
         // if autoStop is enabled, terminate simulation
         if (willAutoStop() && !terminate.load()) {
             glutLeaveMainLoop();
         }
-
-        printStats();
     }
 
     terminate.store(true);

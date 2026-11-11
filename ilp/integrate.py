@@ -43,6 +43,27 @@ VENDOR_APPS = {
                  "messages/transportMessages.cpp", "messages/asyncMessages.cpp"],
         "includes": ["applicationsSrc/rePoSt", "applicationsSrc/rePoSt/compat"],
     },
+    # the teammate's TEN -> CP-SAT planner, a separate git checkout dropped in at TEN/. It needs
+    # OR-Tools built with this same MinGW, installed at D:/VisibleSim/deps/ortools; without it
+    # the app still builds but its solver step reports the backend as unavailable.
+    "bfsMotionReachability": {
+        "dir": "TEN/applicatonsSrc/bfsMotionReachability",
+        "srcs": ["bfsMotionReachability.cpp", "bfsMotionReachabilityCode.cpp"],
+        "includes": ["TEN/applicatonsSrc/bfsMotionReachability"],
+        # OR-Tools' config re-finds ZLIB, BZip2, absl, protobuf... which it installed into the
+        # same prefix, so the prefix goes on CMAKE_PREFIX_PATH rather than a one-off PATHS hint
+        "pre": ['set(ORTOOLS_PREFIX "D:/VisibleSim/deps/ortools" CACHE PATH "OR-Tools install prefix")',
+                'if(EXISTS "${ORTOOLS_PREFIX}/lib/cmake/ortools")',
+                '  list(APPEND CMAKE_PREFIX_PATH "${ORTOOLS_PREFIX}")',
+                "  find_package(ortools CONFIG REQUIRED)",
+                "endif()"],
+        "post": ["if(ortools_FOUND)",
+                 "  target_link_libraries(bfsMotionReachability ortools::ortools)",
+                 "else()",
+                 '  message(WARNING "OR-Tools not found under ${ORTOOLS_PREFIX}: '
+                 'bfsMotionReachability builds without its CP-SAT solver")',
+                 "endif()"],
+    },
 }
 
 
@@ -65,11 +86,13 @@ def cmake_block() -> str:
             continue
         files = " ".join(f"{spec['dir']}/{f}" for f in spec["srcs"])
         incs = " ".join(spec["includes"])
+        lines += spec.get("pre", [])
         lines += [f"add_executable({target} {files})",
                   f"target_include_directories({target} PRIVATE {incs})",
                   f"target_link_libraries({target} Catoms3D -lfreeglut -lmuparser "
                   f"-lOpenGL32 -lglu32 -lglew32d -lwinmm -lgdi32)",
                   f"install(TARGETS {target} RUNTIME DESTINATION applicationsBin/{target})"]
+        lines += spec.get("post", [])
     lines.append(END)
     return "\n".join(lines) + "\n"
 
