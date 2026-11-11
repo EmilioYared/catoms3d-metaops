@@ -97,3 +97,6 @@ animation_*/
 *.ppm
 __pycache__/
 *.py[cod]
+
+# TEN is its own git clone; tracking it here would leave a dangling gitlink
+TEN/
