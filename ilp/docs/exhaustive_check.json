@@ -1,0 +1,42 @@
+[
+  {
+    "case": "bar, 1 catom",
+    "planner": 5,
+    "exhaustive": 5,
+    "agree": true,
+    "states": 1074,
+    "plan_seconds": 0.6,
+    "exhaustive_seconds": 1.1,
+    "movers": 1
+  },
+  {
+    "case": "bar, 2 catoms",
+    "planner": 8,
+    "exhaustive": 8,
+    "agree": true,
+    "states": 30152,
+    "plan_seconds": 0.0,
+    "exhaustive_seconds": 38.8,
+    "movers": 2
+  },
+  {
+    "case": "plate, 1 catom",
+    "planner": 3,
+    "exhaustive": 3,
+    "agree": true,
+    "states": 10394,
+    "plan_seconds": 0.0,
+    "exhaustive_seconds": 5.1,
+    "movers": 1
+  },
+  {
+    "case": "plate, 2 catoms",
+    "planner": 5,
+    "exhaustive": 5,
+    "agree": true,
+    "states": 122867,
+    "plan_seconds": 0.1,
+    "exhaustive_seconds": 118.3,
+    "movers": 2
+  }
+]
