@@ -97,6 +97,16 @@ def plan(design: MetaModule, catalogue: Sequence[ops.OperationPlan],
     table = costs(design, catalogue)
     blocked = set(occupied) - {start}
     res = Traversal(start=start, goal=goal)
+
+    # Bound the search. Every cell outside the structure is traversable, so without a limit the
+    # Dijkstra wanders an unbounded lattice -- asked to cross a wall it simply never returned.
+    # A margin of two around everything of interest is ample for going round an obstruction.
+    region = list(blocked) + [start, goal]
+    lo = tuple(min(c[i] for c in region) - 2 for i in range(3))
+    hi = tuple(max(c[i] for c in region) + 2 for i in range(3))
+
+    def inside(c: MMCell) -> bool:
+        return all(lo[i] <= c[i] <= hi[i] for i in range(3))
     if not table:
         res.feasible, res.reason = False, "no usable operations in the catalogue"
         return res
@@ -113,7 +123,7 @@ def plan(design: MetaModule, catalogue: Sequence[ops.OperationPlan],
             continue
         for name in DIRECTIONS:
             nxt = design.neighbour(cur, name)
-            if nxt in blocked:
+            if nxt in blocked or not inside(nxt):
                 continue
             op = table.get((name, nxt[2] % 2)) or table.get((name, 0))
             if op is None:
@@ -155,4 +165,100 @@ def plan(design: MetaModule, catalogue: Sequence[ops.OperationPlan],
     return res
 
 
-__all__ = ["Step", "Traversal", "costs", "plan"]
+OPPOSITE = {"UP": "DOWN", "DOWN": "UP", "LEFT": "RIGHT", "RIGHT": "LEFT",
+            "BACK": "FRONT", "FRONT": "BACK"}
+
+
+def relay(design: MetaModule, bridges: Sequence[ops.OperationPlan],
+          occupied: Iterable[MMCell], source: MMCell, sink: MMCell,
+          origin: Cell = (10, 6, 4)) -> Traversal:
+    """Route material THROUGH the structure, from a source meta-module to a sink.
+
+    This is what a flow formulation needs and what `plan` cannot do. `plan` relocates a whole
+    meta-module into adjacent free space, so it goes AROUND an obstruction -- asked to cross a
+    wall of twelve meta-modules it went down, along and back up for 220 rotations. Material in
+    rePoSt does not go around: it is handed through the occupied meta-modules, which is what the
+    crossings derived by `operations.derive_bridge` describe.
+
+    The cost of a crossing depends on which side the material arrives from as well as where it
+    leaves, so the search runs over (meta-module, arrival side) rather than meta-module alone.
+    For rePoSt's ring the asymmetry is large: entering from below and leaving above costs one
+    rotation, straight through the hole, while entering left and leaving right costs seven,
+    because that has to go around.
+    """
+    table = {(p.direction.split("2")[0], p.direction.split("2")[1], p.z_parity): p
+             for p in bridges if p.feasible and "2" in p.direction}
+    occ = set(occupied)
+    res = Traversal(start=source, goal=sink)
+    if not table:
+        res.feasible, res.reason = False, "no crossings available"
+        return res
+    if source not in occ or sink not in occ:
+        res.feasible, res.reason = False, "source and sink must both be in the structure"
+        return res
+
+    # (cell, side the material arrived from) -> cost. The start has no arrival side.
+    start_state = (source, None)
+    dist: Dict[Tuple[MMCell, Optional[str]], int] = {start_state: 0}
+    prev: Dict[Tuple[MMCell, Optional[str]], Tuple] = {}
+    heap: List[Tuple[int, MMCell, Optional[str]]] = [(0, source, None)]
+    goal_state = None
+    while heap:
+        d, cur, came = heapq.heappop(heap)
+        if d > dist.get((cur, came), 1 << 30):
+            continue
+        if cur == sink and came is not None:
+            goal_state = (cur, came)
+            break
+        for name in DIRECTIONS:
+            nxt = design.neighbour(cur, name)
+            if nxt not in occ:
+                continue                    # material travels through the structure, not beside it
+            if came is None:
+                step = 0                    # leaving the source: its own destruct pays for that
+            else:
+                op = table.get((came, name, cur[2] % 2)) or table.get((came, name, 0))
+                if op is None:
+                    continue
+                # A derived cost of zero means the entry and exit boundary regions OVERLAP --
+                # the two neighbours effectively touch, so no transit through this meta-module
+                # is needed. It does not mean a catom crosses for nothing. Left at zero the
+                # router chains such crossings and wanders: it found a six-hop route costing
+                # three rotations for a two-hop straight line. A catom cannot traverse a
+                # meta-module without moving, so one rotation is the floor.
+                step = max(op.rotations, 1)
+            ns = (nxt, OPPOSITE[name])
+            nd = d + step
+            if nd < dist.get(ns, 1 << 30):
+                dist[ns] = nd
+                prev[ns] = ((cur, came), name, step)
+                heapq.heappush(heap, (nd, nxt, OPPOSITE[name]))
+
+    if goal_state is None:
+        res.feasible, res.reason = False, f"no route through the structure from {source} to {sink}"
+        return res
+
+    chain = []
+    st = goal_state
+    while st in prev:
+        back, name, step = prev[st]
+        chain.append((back[0], st[0], name, step))
+        st = back
+    chain.reverse()
+
+    tick = 0
+    for frm, to, name, step in chain:
+        seed = design.seed_of(frm, origin)
+        op = table.get((OPPOSITE[name], name, frm[2] % 2))
+        place = lambda s: frozenset((c[0] + seed[0], c[1] + seed[1], c[2] + seed[2]) for c in s)
+        res.steps.append(Step(frm=frm, to=to, direction=name, rotations=step,
+                              start_tick=tick, end_tick=tick + max(step, 1),
+                              cells=place(op.footprint) if op else frozenset(),
+                              reads=place(op.clearance) if op else frozenset()))
+        tick += max(step, 1)
+    res.rotations = dist[goal_state]
+    res.ticks = tick
+    return res
+
+
+__all__ = ["Step", "Traversal", "costs", "plan", "relay", "OPPOSITE"]

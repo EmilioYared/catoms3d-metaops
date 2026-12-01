@@ -47,7 +47,7 @@ from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tup
 
 import plan
 import rotation as cr
-from metamodule import Cell, MMCell, MetaModule
+from metamodule import DIRECTIONS, Cell, MMCell, MetaModule
 
 DESTRUCT, CONSTRUCT, BRIDGE = "destruct", "construct", "bridge"
 
@@ -114,6 +114,85 @@ def gateway_cells(design: MetaModule, mm: MMCell, origin: Cell, direction: str) 
         d = min(plan.hop_distance(a, b) for a in here for b in there)
         out = {b for b in there if min(plan.hop_distance(a, b) for a in here) == d}
     return out
+
+
+def surface_cells(design: MetaModule, mm: MMCell, origin: Cell, occ: Set[Cell],
+                  toward: str) -> Set[Cell]:
+    """Free cells on one side of a meta-module, where travelling catoms actually are.
+
+    In a porous structure catoms move across the SURFACE: the meta-modules are rings with gaps,
+    so the useful cells are the empty ones touching the structure, not the structure itself. A
+    cell belongs to the `toward` side if it is nearer that neighbour than the meta-module's own
+    centre -- which is what "arriving from" and "leaving toward" mean operationally.
+    """
+    here = design.cells_of(mm, origin)
+    there = design.cells_of(design.neighbour(mm, toward), origin)
+    # A crossing cell is free, touches THIS meta-module, and touches the neighbour in that
+    # direction. Earlier attempts classified by direction from the centroid, which was far too
+    # loose: a cell just below centre and one just above are adjacent, so a "crossing" collapsed
+    # to a single rotation, and perpendicular pairs shared cells outright. Requiring contact with
+    # the neighbour is what "arriving from there" actually means, and the sides cannot overlap
+    # unless the two neighbours touch each other.
+    out = set()
+    for c in here:
+        for con in range(12):
+            n = cr.neighbor_pos(c, con)
+            if n in occ:
+                continue
+            if any(plan.hop_distance(n, t) <= 1 for t in there):
+                out.add(n)
+    return out
+
+
+def derive_bridge(design: MetaModule, entry: str, exit_: str, *, z_parity: int = 0,
+                  origin: Cell = (10, 6, 4)) -> OperationPlan:
+    """One catom crossing a full meta-module, entering from one side and leaving by another.
+
+    This is rePoSt's Transfer, and it is what makes a flow possible at all: without it material
+    can only move into an adjacent gap, never be relayed through the structure. A flow
+    formulation needs the cost and the footprint of ONE crossing; many catoms crossing is that,
+    repeated and overlapped.
+
+    Cheaper than destruct rather than harder, despite the 23 hand-written tables it corresponds
+    to -- a single catom's shortest rotation path over an occupied surface, not an ordering
+    problem over ten of them.
+    """
+    mm: MMCell = (0, 0, z_parity)
+    res = OperationPlan(kind=BRIDGE, design=design.name.split()[0], variant=design.variant(mm),
+                        direction=f"{entry}2{exit_}", z_parity=z_parity)
+    if entry == exit_:
+        res.feasible, res.reason = False, "entry and exit are the same side"
+        return res
+
+    occ = design.neighbourhood(design, mm, origin, (entry, exit_)) if False else         design.neighbourhood(mm, origin, (entry, exit_))
+    starts = surface_cells(design, mm, origin, occ, entry)
+    goals = surface_cells(design, mm, origin, occ, exit_)
+    if not starts or not goals:
+        res.feasible, res.reason = False, (
+            f"no surface on the {'entry' if not starts else 'exit'} side")
+        return res
+
+    best = None
+    for st in sorted(starts):
+        paths = plan._rotation_paths(st, occ, set(goals))
+        for g, path in paths.items():
+            if best is None or len(path) < len(best):
+                best = path
+    if best is None:
+        res.feasible, res.reason = False, f"no route across from {entry} to {exit_}"
+        return res
+
+    res.journeys = [Journey([design.relative(mm, origin, c) for c in best])]
+    res.rotations = len(best) - 1
+    res.proven_minimal = True          # a shortest path in the rotation graph is exactly minimal
+    touched = set(best)
+    res.footprint = frozenset(design.relative(mm, origin, c) for c in touched)
+    ball = set(touched)
+    for c in touched:
+        for con in range(12):
+            ball.add(cr.neighbor_pos(c, con))
+    res.clearance = frozenset(design.relative(mm, origin, c) for c in ball)
+    return res
 
 
 def derive(design: MetaModule, kind: str, direction: str, *, z_parity: int = 0,

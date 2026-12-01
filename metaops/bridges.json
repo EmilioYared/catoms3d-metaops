@@ -1,0 +1,2062 @@
+[
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2LEFT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2LEFT",
+  "entry": "RIGHT",
+  "exit": "LEFT",
+  "z_parity": 0,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     -1,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2LEFT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2LEFT",
+  "entry": "RIGHT",
+  "exit": "LEFT",
+  "z_parity": 1,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     -1,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2BACK_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2BACK",
+  "entry": "RIGHT",
+  "exit": "BACK",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2BACK_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2BACK",
+  "entry": "RIGHT",
+  "exit": "BACK",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2FRONT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2FRONT",
+  "entry": "RIGHT",
+  "exit": "FRONT",
+  "z_parity": 0,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2FRONT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2FRONT",
+  "entry": "RIGHT",
+  "exit": "FRONT",
+  "z_parity": 1,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2UP_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2UP",
+  "entry": "RIGHT",
+  "exit": "UP",
+  "z_parity": 0,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     3
+    ],
+    [
+     1,
+     1,
+     3
+    ],
+    [
+     1,
+     1,
+     4
+    ],
+    [
+     1,
+     0,
+     5
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2UP_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2UP",
+  "entry": "RIGHT",
+  "exit": "UP",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     3
+    ],
+    [
+     1,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2DOWN_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2DOWN",
+  "entry": "RIGHT",
+  "exit": "DOWN",
+  "z_parity": 0,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     -1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_RIGHT2DOWN_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "RIGHT2DOWN",
+  "entry": "RIGHT",
+  "exit": "DOWN",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2RIGHT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2RIGHT",
+  "entry": "LEFT",
+  "exit": "RIGHT",
+  "z_parity": 0,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2RIGHT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2RIGHT",
+  "entry": "LEFT",
+  "exit": "RIGHT",
+  "z_parity": 1,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2BACK_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2BACK",
+  "entry": "LEFT",
+  "exit": "BACK",
+  "z_parity": 0,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2BACK_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2BACK",
+  "entry": "LEFT",
+  "exit": "BACK",
+  "z_parity": 1,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2FRONT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2FRONT",
+  "entry": "LEFT",
+  "exit": "FRONT",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2FRONT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2FRONT",
+  "entry": "LEFT",
+  "exit": "FRONT",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2UP_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2UP",
+  "entry": "LEFT",
+  "exit": "UP",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     3
+    ],
+    [
+     -1,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2UP_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2UP",
+  "entry": "LEFT",
+  "exit": "UP",
+  "z_parity": 1,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     3
+    ],
+    [
+     -1,
+     -2,
+     3
+    ],
+    [
+     0,
+     -1,
+     4
+    ],
+    [
+     -1,
+     -1,
+     5
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2DOWN_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2DOWN",
+  "entry": "LEFT",
+  "exit": "DOWN",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_LEFT2DOWN_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "LEFT2DOWN",
+  "entry": "LEFT",
+  "exit": "DOWN",
+  "z_parity": 1,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -1,
+     -1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2RIGHT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2RIGHT",
+  "entry": "BACK",
+  "exit": "RIGHT",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2RIGHT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2RIGHT",
+  "entry": "BACK",
+  "exit": "RIGHT",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2LEFT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2LEFT",
+  "entry": "BACK",
+  "exit": "LEFT",
+  "z_parity": 0,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2LEFT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2LEFT",
+  "entry": "BACK",
+  "exit": "LEFT",
+  "z_parity": 1,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2FRONT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2FRONT",
+  "entry": "BACK",
+  "exit": "FRONT",
+  "z_parity": 0,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -1,
+     0
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2FRONT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2FRONT",
+  "entry": "BACK",
+  "exit": "FRONT",
+  "z_parity": 1,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -1,
+     0
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2UP_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2UP",
+  "entry": "BACK",
+  "exit": "UP",
+  "z_parity": 0,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     3
+    ],
+    [
+     2,
+     0,
+     3
+    ],
+    [
+     1,
+     -1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2UP_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2UP",
+  "entry": "BACK",
+  "exit": "UP",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2DOWN_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2DOWN",
+  "entry": "BACK",
+  "exit": "DOWN",
+  "z_parity": 0,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_BACK2DOWN_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "BACK2DOWN",
+  "entry": "BACK",
+  "exit": "DOWN",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2RIGHT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2RIGHT",
+  "entry": "FRONT",
+  "exit": "RIGHT",
+  "z_parity": 0,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2RIGHT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2RIGHT",
+  "entry": "FRONT",
+  "exit": "RIGHT",
+  "z_parity": 1,
+  "rotations": 5,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2LEFT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2LEFT",
+  "entry": "FRONT",
+  "exit": "LEFT",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2LEFT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2LEFT",
+  "entry": "FRONT",
+  "exit": "LEFT",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2BACK_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2BACK",
+  "entry": "FRONT",
+  "exit": "BACK",
+  "z_parity": 0,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2BACK_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2BACK",
+  "entry": "FRONT",
+  "exit": "BACK",
+  "z_parity": 1,
+  "rotations": 7,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2UP_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2UP",
+  "entry": "FRONT",
+  "exit": "UP",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2UP_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2UP",
+  "entry": "FRONT",
+  "exit": "UP",
+  "z_parity": 1,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     3
+    ],
+    [
+     -2,
+     -1,
+     3
+    ],
+    [
+     -1,
+     0,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2DOWN_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2DOWN",
+  "entry": "FRONT",
+  "exit": "DOWN",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_FRONT2DOWN_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "FRONT2DOWN",
+  "entry": "FRONT",
+  "exit": "DOWN",
+  "z_parity": 1,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2RIGHT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2RIGHT",
+  "entry": "UP",
+  "exit": "RIGHT",
+  "z_parity": 0,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     0,
+     5
+    ],
+    [
+     1,
+     1,
+     4
+    ],
+    [
+     1,
+     1,
+     3
+    ],
+    [
+     2,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2RIGHT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2RIGHT",
+  "entry": "UP",
+  "exit": "RIGHT",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     3
+    ],
+    [
+     2,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2LEFT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2LEFT",
+  "entry": "UP",
+  "exit": "LEFT",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     3
+    ],
+    [
+     -2,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2LEFT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2LEFT",
+  "entry": "UP",
+  "exit": "LEFT",
+  "z_parity": 1,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -1,
+     5
+    ],
+    [
+     0,
+     -1,
+     4
+    ],
+    [
+     -1,
+     -2,
+     3
+    ],
+    [
+     -2,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2BACK_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2BACK",
+  "entry": "UP",
+  "exit": "BACK",
+  "z_parity": 0,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     -1,
+     3
+    ],
+    [
+     2,
+     0,
+     3
+    ],
+    [
+     2,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2BACK_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2BACK",
+  "entry": "UP",
+  "exit": "BACK",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2FRONT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2FRONT",
+  "entry": "UP",
+  "exit": "FRONT",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2FRONT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2FRONT",
+  "entry": "UP",
+  "exit": "FRONT",
+  "z_parity": 1,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     0,
+     3
+    ],
+    [
+     -2,
+     -1,
+     3
+    ],
+    [
+     -2,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2DOWN_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2DOWN",
+  "entry": "UP",
+  "exit": "DOWN",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     3
+    ],
+    [
+     -1,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_UP2DOWN_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "UP2DOWN",
+  "entry": "UP",
+  "exit": "DOWN",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     3
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2RIGHT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2RIGHT",
+  "entry": "DOWN",
+  "exit": "RIGHT",
+  "z_parity": 0,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     0,
+     -1
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2RIGHT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2RIGHT",
+  "entry": "DOWN",
+  "exit": "RIGHT",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2LEFT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2LEFT",
+  "entry": "DOWN",
+  "exit": "LEFT",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2LEFT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2LEFT",
+  "entry": "DOWN",
+  "exit": "LEFT",
+  "z_parity": 1,
+  "rotations": 3,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -1,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2BACK_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2BACK",
+  "entry": "DOWN",
+  "exit": "BACK",
+  "z_parity": 0,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2BACK_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2BACK",
+  "entry": "DOWN",
+  "exit": "BACK",
+  "z_parity": 1,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2FRONT_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2FRONT",
+  "entry": "DOWN",
+  "exit": "FRONT",
+  "z_parity": 0,
+  "rotations": 0,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2FRONT_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2FRONT",
+  "entry": "DOWN",
+  "exit": "FRONT",
+  "z_parity": 1,
+  "rotations": 2,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     -2,
+     1
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2UP_Zeven",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2UP",
+  "entry": "DOWN",
+  "exit": "UP",
+  "z_parity": 0,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     3
+    ]
+   ]
+  ]
+ },
+ {
+  "key": "rePoSt_FRONTBACK_bridge_DOWN2UP_Zodd",
+  "kind": "bridge",
+  "variant": "FRONTBACK",
+  "direction": "DOWN2UP",
+  "entry": "DOWN",
+  "exit": "UP",
+  "z_parity": 1,
+  "rotations": 1,
+  "proven": true,
+  "feasible": true,
+  "reason": "",
+  "journeys": [
+   [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     3
+    ]
+   ]
+  ]
+ }
+]
