@@ -203,13 +203,68 @@ class Handler(SimpleHTTPRequestHandler):
             place = lambda c: [c[0] + seed[0], c[1] + seed[1], c[2] + seed[2]]
             return self._json({
                 "key": p.key, "rotations": p.rotations, "proven": p.proven_minimal,
-                "structure": [list(c) for c in sorted(
-                    REPOST.neighbourhood(mm, REPOST_ORIGIN, (direction,)))],
+                "structure": [list(c) for c in sorted(REPOST.cells_of(mm, REPOST_ORIGIN))],
                 "source": [list(c) for c in sorted(REPOST.cells_of(mm, REPOST_ORIGIN))],
                 "target": [list(c) for c in sorted(
                     REPOST.cells_of(REPOST.neighbour(mm, direction), REPOST_ORIGIN))],
                 "journeys": [[place(c) for c in j.path] for j in p.journeys],
             })
+
+        if route == "/api/stepcheck":
+            # The rule evidence for one step: for every catom moving, which pivot it turns
+            # around, which cells that rotation needs empty, and whether the lattice agrees it
+            # is legal. This is canMoveTo's own disjunction, surfaced rather than summarised --
+            # the point is to be able to see that a move obeys the rule, not to be told it does.
+            direction = q.get("dir", ["UP"])[0]
+            z = int(q.get("z", ["0"])[0])
+            step = int(q.get("step", ["0"])[0])
+            mm = (0, 0, z)
+            cat = {(p.direction, p.z_parity): p for p in _catalogue()}
+            plan_ = cat.get((direction, z))
+            if plan_ is None:
+                return self._json({"error": "not in the catalogue"}, 404)
+            seed = REPOST.seed_of(mm, REPOST_ORIGIN)
+            place = lambda c: (c[0] + seed[0], c[1] + seed[1], c[2] + seed[2])
+            paths = [[place(c) for c in j.path] for j in plan_.journeys]
+
+            # The plan is SEQUENTIAL: catom 0 completes its whole journey, then catom 1 sets
+            # off. Treating "step k" as every catom's k-th move -- which an earlier version did
+            # -- replays something the planner never intended, and it showed: moves came back
+            # illegal because each catom was being asked to rotate around pivots that, in the
+            # real order, had not moved yet. A step is therefore one move of the whole plan.
+            order = [(i, path[k], path[k + 1])
+                     for i, path in enumerate(paths) for k in range(len(path) - 1)]
+            # Start from the occupancy the plan was DERIVED against, which for a relocation is
+            # this meta-module alone: the destination is empty, because that is the space being
+            # built into. Replaying against the full neighbourhood instead -- as a first version
+            # did -- reported the arrival move of every catom as illegal, since the cells they
+            # land in were shown as already occupied by a neighbour that is not there.
+            occ = set(REPOST.cells_of(mm, REPOST_ORIGIN))
+            for i, frm, to in order[:step]:
+                occ.discard(frm)
+                occ.add(to)
+
+            moves = []
+            if step < len(order):
+                i, frm, to = order[step]
+                rest = occ - {frm}
+                ways = []
+                for pivot, clear in cr.move_variants(frm, to):
+                    blocked = sorted(c for c in clear if c in rest)
+                    ways.append({"pivot": list(pivot), "pivot_present": pivot in rest,
+                                 "must_be_empty": [list(c) for c in sorted(clear)],
+                                 "blocked_by": [list(c) for c in blocked],
+                                 "usable": pivot in rest and not blocked})
+                moves.append({"catom": i, "from": list(frm), "to": list(to),
+                              "legal": cr.can_move_to(frm, to, rest), "ways": ways,
+                              "neighbours": [list(cr.neighbor_pos(frm, k)) for k in range(12)],
+                              "occupied_neighbours": [list(cr.neighbor_pos(frm, k))
+                                                      for k in range(12)
+                                                      if cr.neighbor_pos(frm, k) in rest]})
+            return self._json({"step": step, "total": len(order),
+                               "occupancy": [list(c) for c in sorted(occ)],
+                               "moves": moves,
+                               "all_legal": all(m["legal"] for m in moves) if moves else True})
 
         if route == "/api/recordings":
             found = []

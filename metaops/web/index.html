@@ -89,12 +89,14 @@
     <canvas id="scene" style="height:395px;cursor:grab"></canvas>
     <div class="legend">
       <span><i class="sw" style="background:var(--muted)"></i>structure</span>
-      <span><i class="sw" style="background:var(--warm)"></i>about to leave</span>
-      <span><i class="sw" style="background:var(--accent)"></i>in motion</span>
-      <span><i class="sw" style="background:var(--good)"></i>arrived</span>
+      <span><i class="sw" style="background:var(--accent)"></i>moving now</span>
+      <span><i class="sw" style="background:var(--y)"></i>pivot it turns around</span>
+      <span><i class="sw" style="border:1.5px dashed var(--accent);background:none"></i>where it lands</span>
+      <span><i class="sw" style="border:1.5px dashed var(--warm);background:none"></i>must stay empty</span>
       <span class="muted">drag to rotate · scroll to zoom</span>
     </div>
     <div id="p3info" class="muted" style="margin-top:7px"></div>
+    <div id="rulecheck" style="margin-top:8px"></div>
   </section>
 
   <section class="card">
@@ -183,6 +185,7 @@
 
 </main></div>
 
+<script src="scene.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const api = p => fetch(p).then(r => r.json());
@@ -197,84 +200,81 @@ function fit(cv){
 }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-/* ── A small FCC renderer. No libraries, because the page must work with the network
-   off. FCC layers sit sqrt(2)/2 apart in z and shift by half a cell on odd layers --
-   the same skew the lattice code applies. Drawing it any other way makes a correct
-   plan look wrong, which is worse than not drawing it. */
-const V = {yaw:-0.62, pitch:0.5, zoom:1, drag:null};
-function project(c, mid, s, W, H){
-  const off = (((c[2] % 2) + 2) % 2) ? 1.0 : 0.5;
-  let x = c[0] + off - mid[0], y = c[1] + off - mid[1];
-  const z = (c[2] + 0.5 - mid[2]) * Math.SQRT1_2;
-  const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw);
-  [x, y] = [x*cy - y*sy, x*sy + y*cy];
-  const cp = Math.cos(V.pitch), sp = Math.sin(V.pitch);
-  return [W/2 + x*s*V.zoom, H/2 - (y*sp + z*cp)*s*V.zoom, y*cp - z*sp];
-}
-function sphere(g, px, py, r, fill){
-  const grad = g.createRadialGradient(px-r*0.35, py-r*0.4, r*0.1, px, py, r);
-  grad.addColorStop(0, 'rgba(255,255,255,.85)');
-  grad.addColorStop(0.38, fill);
-  grad.addColorStop(1, 'rgba(0,0,0,.45)');
-  g.fillStyle = grad; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
-}
-function render3d(cv, groups){
-  const [g,W,H] = fit(cv);
-  g.clearRect(0,0,W,H);
-  const all = groups.flatMap(gr => gr.cells);
-  if(!all.length) return;
-  const mid = [0,1,2].map(i => (Math.min(...all.map(c=>c[i])) + Math.max(...all.map(c=>c[i])))/2);
-  const span = Math.max(...[0,1,2].map(i =>
-    Math.max(...all.map(c=>c[i])) - Math.min(...all.map(c=>c[i])))) || 1;
-  const s = Math.min(W,H)/(span+3);
-  const items = [];
-  groups.forEach(gr => gr.cells.forEach(c => {
-    const [px,py,d] = project(c, mid, s, W, H);
-    items.push({px,py,d, r:s*0.44*(gr.small?0.5:1), fill:gr.colour, alpha:gr.alpha ?? 1});
-  }));
-  items.sort((a,b) => a.d - b.d);              // painter's algorithm: far before near
-  items.forEach(it => { g.globalAlpha = it.alpha; sphere(g, it.px, it.py, it.r, it.fill); });
-  g.globalAlpha = 1;
-}
+// ── the 3D plan: played back in the order the planner intends, one move at a time,
+//    with the rule evidence for the move currently being made.
+let PLAN = null, CHECK = null, FRAME = 0, TIMER = null;
 
-// ── the 3D plan, played back step by step
-let PLAN = null, FRAME = 0, TIMER = null;
 function drawScene(){
   const cv = $('#scene');
-  if(!PLAN){ fit(cv); return; }
+  if(!PLAN){ Scene.render(cv, []); return; }
   const key = c => c.join(',');
-  const src = new Set(PLAN.source.map(key));
-  const structure = PLAN.structure.filter(c => !src.has(key(c)));
-  const last = Math.max(...PLAN.journeys.map(j => j.length-1));
-  const live = PLAN.journeys.map(j => j[Math.min(FRAME, j.length-1)]);
-  const home = PLAN.journeys.map(j => FRAME >= j.length-1);
-  const done = home.filter(Boolean).length;
-  render3d(cv, [
-    {cells: structure, colour: css('--muted'), alpha: .45},
-    {cells: PLAN.target, colour: css('--line'), alpha: .3, small: true},
-    {cells: live.filter((c,i) => home[i]), colour: css('--good')},
-    {cells: live.filter((c,i) => !home[i]), colour: FRAME ? css('--accent') : css('--warm')},
+  const occ = (CHECK && CHECK.occupancy) ? CHECK.occupancy : PLAN.source;
+  const mv = CHECK && CHECK.moves && CHECK.moves[0];
+
+  const pivots = [], clear = [];
+  if(mv){
+    const usable = mv.ways.filter(w => w.usable);
+    (usable.length ? usable : mv.ways).slice(0,1).forEach(w => {
+      pivots.push(w.pivot);
+      w.must_be_empty.forEach(c => clear.push(c));
+    });
+  }
+  const pset = new Set(pivots.map(key)), moverKey = mv ? key(mv.from) : null;
+  const still = occ.filter(c => key(c) !== moverKey && !pset.has(key(c)));
+
+  Scene.render(cv, [
+    {cells: PLAN.target, colour: Scene.css('--line'), alpha: .22, small: true},
+    {cells: clear, colour: Scene.css('--warm'), ghost: true},
+    {cells: still, colour: Scene.css('--muted'), alpha: .85},
+    {cells: pivots, colour: Scene.css('--y'), ring: Scene.css('--y')},
+    {cells: mv ? [mv.from] : [], colour: Scene.css('--accent'), ring: Scene.css('--accent')},
+    {cells: mv ? [mv.to] : [], colour: Scene.css('--accent'), alpha: .3, ghost: true},
   ]);
+
+  // stepcheck already counts the plan's moves, so take it from there rather than
+  // having two places that both claim to know how long the plan is.
+  const total = (CHECK && CHECK.total) || 0;
   $('#p3info').innerHTML = `<code>${PLAN.key}</code> — <b>${PLAN.rotations}</b> rotations`
     + (PLAN.proven ? ' <span class="tag ok">proven minimal</span>' : '')
-    + ` · step ${FRAME}/${last} · ${done}/${PLAN.journeys.length} catoms arrived`;
+    + ` · move ${Math.min(FRAME+1, total)} of ${total}`;
+
+  if(!mv){ $('#rulecheck').innerHTML = '<span class="muted">plan complete — every catom has arrived.</span>'; return; }
+  const usable = mv.ways.filter(w => w.usable);
+  const w = usable[0];
+  $('#rulecheck').innerHTML =
+      `<div class="note" style="border-left-color:${mv.legal? 'var(--good)':'var(--warm)'}">`
+    + `catom ${mv.catom}: <code>${mv.from.join(',')}</code> → <code>${mv.to.join(',')}</code> `
+    + (mv.legal ? '<span class="tag ok">legal</span>' : '<span class="tag no">ILLEGAL</span>')
+    + `<br><span class="muted">${mv.occupied_neighbours.length} of its 12 neighbours occupied · `
+    + `${mv.ways.length} candidate pivots, ${usable.length} satisfy the rule</span>`
+    + (w ? `<br><span class="muted">turning around <code>${w.pivot.join(',')}</code>, `
+         + `which is present; ${w.must_be_empty.length} cells must be empty and all are</span>` : '')
+    + `</div>`;
+}
+
+async function refreshCheck(){
+  if(!PLAN) return;
+  CHECK = await api(`/api/stepcheck?dir=${$('#p3dir').value}&z=${$('#p3z').value}&step=${FRAME}`);
+  drawScene();
 }
 async function loadPlan3d(){
   const p = await api(`/api/plan3d?dir=${$('#p3dir').value}&z=${$('#p3z').value}`);
   if(p.error){ $('#p3info').textContent = p.error; PLAN = null; drawScene(); return; }
-  PLAN = p; FRAME = 0; drawScene();
+  PLAN = p; FRAME = 0; await refreshCheck();
 }
-function advance(){
+async function advance(){
   if(!PLAN) return;
-  const last = Math.max(...PLAN.journeys.map(j=>j.length-1));
-  FRAME = FRAME >= last ? 0 : FRAME + 1;
-  drawScene();
+  // stepcheck already counts the plan's moves, so take it from there rather than
+  // having two places that both claim to know how long the plan is.
+  const total = (CHECK && CHECK.total) || 0;
+  FRAME = FRAME >= total ? 0 : FRAME + 1;
+  await refreshCheck();
 }
 function play(){
   if(TIMER){ clearInterval(TIMER); TIMER = null; $('#play').textContent = 'Play'; return; }
   if(!PLAN) return;
   $('#play').textContent = 'Pause';
-  TIMER = setInterval(advance, 240);
+  TIMER = setInterval(advance, 420);
 }
 
 // ── the meta-module lattice, flat, for whole-module journeys
@@ -405,24 +405,10 @@ $('#p3dir').onchange = loadPlan3d;
 $('#p3z').onchange   = loadPlan3d;
 $('#play').onclick  = play;
 $('#step').onclick  = advance;
-$('#reset').onclick = () => { V.yaw=-0.62; V.pitch=0.5; V.zoom=1; drawScene(); };
+$('#reset').onclick = () => { Scene.reset(); drawScene(); };
 addEventListener('resize', () => { drawScene(); drawMap(); });
 
-(function(){
-  const cv = $('#scene');
-  cv.addEventListener('pointerdown', e => {
-    V.drag = [e.clientX, e.clientY]; cv.style.cursor='grabbing'; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointerup', () => { V.drag = null; cv.style.cursor='grab'; });
-  cv.addEventListener('pointermove', e => {
-    if(!V.drag) return;
-    V.yaw += (e.clientX - V.drag[0]) * 0.01;
-    V.pitch = Math.max(-1.4, Math.min(1.4, V.pitch + (e.clientY - V.drag[1]) * 0.01));
-    V.drag = [e.clientX, e.clientY]; drawScene();
-  });
-  cv.addEventListener('wheel', e => { e.preventDefault();
-    V.zoom = Math.max(0.35, Math.min(3, V.zoom * (e.deltaY < 0 ? 1.12 : 0.89))); drawScene();
-  }, {passive:false});
-})();
+Scene.controls($('#scene'), drawScene);
 
 (async () => {
   DESIGN = await api('/api/design');
