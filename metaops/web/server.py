@@ -36,9 +36,9 @@ from metamodule import DIRECTIONS, REPOST, REPOST_ORIGIN, MetaModule   # noqa: E
 MEDIA = [PKG.parent / "ilp" / "demos", PKG.parent / "ilp" / "docs"]
 
 
-def _catalogue() -> list[ops.OperationPlan]:
-    """The stored operations, rebuilt from catalogue.json rather than re-derived."""
-    f = PKG / "catalogue.json"
+def _load(name: str) -> list[ops.OperationPlan]:
+    """Stored operations, rebuilt from a JSON file rather than re-derived."""
+    f = PKG / name
     if not f.exists():
         return []
     out = []
@@ -59,6 +59,14 @@ def _catalogue() -> list[ops.OperationPlan]:
         p.clearance = frozenset(ball)
         out.append(p)
     return out
+
+
+def _catalogue():
+    return _load("catalogue.json")
+
+
+def _bridges():
+    return _load("bridges.json")
 
 
 def _mm_list(q) -> list[tuple]:
@@ -155,6 +163,52 @@ class Handler(SimpleHTTPRequestHandler):
                            "end_tick": s.end_tick, "reserved": len(s.reads),
                            "cells": [list(c) for c in sorted(s.cells)]}
                           for s in t.steps],
+            })
+
+        if route == "/api/bridges":
+            return self._json([{
+                "key": p.key, "direction": p.direction, "z_parity": p.z_parity,
+                "rotations": p.rotations, "proven": p.proven_minimal,
+                "feasible": p.feasible, "reason": p.reason,
+                "footprint": len(p.footprint),
+            } for p in _bridges()])
+
+        if route == "/api/relay":
+            cells = _mm_list(q) or [(0, y, z) for y in range(-1, 2) for z in range(4)]
+            def one(key, default):
+                return tuple(int(v) for v in q.get(key, [default])[0].split(","))
+            try:
+                src, snk = one("from", "-1,0,1"), one("to", "1,0,1")
+            except ValueError:
+                return self._json({"error": "from/to must be x,y,z"}, 400)
+            t = tv.relay(REPOST, _bridges(), cells, src, snk)
+            return self._json({
+                "feasible": t.feasible, "reason": t.reason,
+                "rotations": t.rotations, "ticks": t.ticks,
+                "steps": [{"from": list(s.frm), "to": list(s.to), "direction": s.direction,
+                           "rotations": s.rotations} for s in t.steps],
+            })
+
+        if route == "/api/plan3d":
+            # One operation's journeys placed on the lattice, for a three-dimensional view:
+            # the structure it happens in, and the cells each catom passes through in order.
+            direction = q.get("dir", ["UP"])[0]
+            z = int(q.get("z", ["0"])[0])
+            mm = (0, 0, z)
+            cat = {(p.direction, p.z_parity): p for p in _catalogue()}
+            p = cat.get((direction, z))
+            if p is None:
+                return self._json({"error": f"{direction} at z={z} is not in the catalogue"}, 404)
+            seed = REPOST.seed_of(mm, REPOST_ORIGIN)
+            place = lambda c: [c[0] + seed[0], c[1] + seed[1], c[2] + seed[2]]
+            return self._json({
+                "key": p.key, "rotations": p.rotations, "proven": p.proven_minimal,
+                "structure": [list(c) for c in sorted(
+                    REPOST.neighbourhood(mm, REPOST_ORIGIN, (direction,)))],
+                "source": [list(c) for c in sorted(REPOST.cells_of(mm, REPOST_ORIGIN))],
+                "target": [list(c) for c in sorted(
+                    REPOST.cells_of(REPOST.neighbour(mm, direction), REPOST_ORIGIN))],
+                "journeys": [[place(c) for c in j.path] for j in p.journeys],
             })
 
         if route == "/api/recordings":
