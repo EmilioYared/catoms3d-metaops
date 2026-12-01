@@ -22,15 +22,43 @@ const Scene = (() => {
     return [g, r.width, r.height];
   }
 
-  // lattice cell -> screen, with the FCC parity shift and layer spacing
-  function project(c, mid, s, W, H){
+  /* Split in two so motion can be interpolated. A catom does not jump between cells, it
+   * ROTATES around a pivot, so the in-between positions are on an arc -- and an arc is only
+   * expressible in world coordinates, not in lattice cells. `world` applies the FCC parity
+   * shift and layer spacing; `screen` does the camera. */
+  function world(c){
     const off = (((c[2] % 2) + 2) % 2) ? 1.0 : 0.5;
-    let x = c[0] + off - mid[0], y = c[1] + off - mid[1];
-    const z = (c[2] + 0.5 - mid[2]) * Math.SQRT1_2;
+    return [c[0] + off, c[1] + off, c[2] * Math.SQRT1_2];
+  }
+  function screen(w, mid, s, W, H){
+    let x = w[0] - mid[0], y = w[1] - mid[1];
+    const z = w[2] - mid[2];
     const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw);
     [x, y] = [x * cy - y * sy, x * sy + y * cy];
     const cp = Math.cos(V.pitch), sp = Math.sin(V.pitch);
     return [W / 2 + x * s * V.zoom, H / 2 - (y * sp + z * cp) * s * V.zoom, y * cp - z * sp];
+  }
+  const project = (c, mid, s, W, H) => screen(world(c), mid, s, W, H);
+
+  /* Where a catom is part-way through rotating from `frm` to `to` about `pivot`: the arc, not
+   * the straight line between them. Both ends sit the same distance from the pivot, so turning
+   * the one vector into the other and keeping the radius gives the real path. With no pivot --
+   * nothing to turn around -- it falls back to a straight interpolation, which at least moves. */
+  function arc(frm, to, pivot, t){
+    const a = world(frm), b = world(to);
+    if (!pivot) return [0,1,2].map(i => a[i] + (b[i] - a[i]) * t);
+    const p = world(pivot);
+    const u = [0,1,2].map(i => a[i] - p[i]), v = [0,1,2].map(i => b[i] - p[i]);
+    const nu = Math.hypot(...u), nv = Math.hypot(...v);
+    if (nu < 1e-6 || nv < 1e-6) return [0,1,2].map(i => a[i] + (b[i] - a[i]) * t);
+    const dot = Math.max(-1, Math.min(1, u.reduce((k, x, i) => k + x * v[i], 0) / (nu * nv)));
+    const ang = Math.acos(dot);
+    const r = nu + (nv - nu) * t;
+    if (ang < 1e-4) return [0,1,2].map(i => p[i] + u[i] / nu * r);
+    const s1 = Math.sin((1 - t) * ang) / Math.sin(ang), s2 = Math.sin(t * ang) / Math.sin(ang);
+    const d = [0,1,2].map(i => u[i] / nu * s1 + v[i] / nv * s2);
+    const nd = Math.hypot(...d) || 1;
+    return [0,1,2].map(i => p[i] + d[i] / nd * r);
   }
 
   /* VisibleSim draws a Catoms3D module as a sphere with a dimpled surface -- the connector
@@ -88,7 +116,8 @@ const Scene = (() => {
   function render(cv, groups, opts = {}){
     const [g, W, H] = fit(cv);
     g.clearRect(0, 0, W, H);
-    const all = groups.flatMap(gr => gr.cells);
+    const all = groups.flatMap(gr => gr.cells);     // framing follows the cells, not the motion,
+                                                   // so the view does not drift as a catom moves
     if (!all.length) return;
     const mid = [0, 1, 2].map(i =>
       (Math.min(...all.map(c => c[i])) + Math.max(...all.map(c => c[i]))) / 2);
@@ -98,8 +127,8 @@ const Scene = (() => {
     if (opts.floor !== false) floor(g, mid, s, W, H, all);
 
     const items = [];
-    groups.forEach(gr => gr.cells.forEach(c => {
-      const [px, py, d] = project(c, mid, s, W, H);
+    groups.forEach(gr => (gr.points || gr.cells).forEach(c => {
+      const [px, py, d] = gr.points ? screen(c, mid, s, W, H) : project(c, mid, s, W, H);
       items.push({px, py, d, r: s * .44 * (gr.small ? .55 : 1),
                   fill: gr.colour, alpha: gr.alpha ?? 1, ring: gr.ring, ghost: gr.ghost});
     }));
@@ -132,5 +161,5 @@ const Scene = (() => {
   }
 
   const reset = () => { V.yaw = -0.62; V.pitch = 0.46; V.zoom = 1; };
-  return {render, controls, reset, css};
+  return {render, controls, reset, css, arc, world};
 })();

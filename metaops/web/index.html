@@ -85,6 +85,7 @@
       <button id="play" class="primary">Play</button>
       <button id="step">Step</button>
       <button id="reset">Reset view</button>
+      <label class="muted"><input type="checkbox" id="loop" checked> loop</label>
     </div>
     <canvas id="scene" style="height:395px;cursor:grab"></canvas>
     <div class="legend">
@@ -202,7 +203,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 
 // ── the 3D plan: played back in the order the planner intends, one move at a time,
 //    with the rule evidence for the move currently being made.
-let PLAN = null, CHECK = null, FRAME = 0, TIMER = null;
+let PLAN = null, CHECK = null, FRAME = 0, TIMER = null, T = 0, RAF = null;
 
 function drawScene(){
   const cv = $('#scene');
@@ -222,13 +223,24 @@ function drawScene(){
   const pset = new Set(pivots.map(key)), moverKey = mv ? key(mv.from) : null;
   const still = occ.filter(c => key(c) !== moverKey && !pset.has(key(c)));
 
+  // T runs 0 -> 1 across one rotation, so the catom travels the arc around its pivot rather
+  // than teleporting between cells. The trail behind it is the same arc sampled, which is what
+  // makes the turn legible: you can see WHICH way it went round.
+  const pv = pivots[0] || null;
+  const live = mv ? Scene.arc(mv.from, mv.to, pv, T) : null;
+  const trail = [];
+  if (mv && T > 0.04)
+    for (let k = 1; k <= 5; k++) trail.push(Scene.arc(mv.from, mv.to, pv, T * k / 6));
+
   Scene.render(cv, [
     {cells: PLAN.target, colour: Scene.css('--line'), alpha: .22, small: true},
     {cells: clear, colour: Scene.css('--warm'), ghost: true},
     {cells: still, colour: Scene.css('--muted'), alpha: .85},
     {cells: pivots, colour: Scene.css('--y'), ring: Scene.css('--y')},
-    {cells: mv ? [mv.from] : [], colour: Scene.css('--accent'), ring: Scene.css('--accent')},
-    {cells: mv ? [mv.to] : [], colour: Scene.css('--accent'), alpha: .3, ghost: true},
+    {cells: mv ? [mv.to] : [], colour: Scene.css('--accent'), alpha: .28, ghost: true},
+    {cells: [], points: trail, colour: Scene.css('--accent'), alpha: .3, small: true},
+    {cells: mv ? [mv.from] : [], points: live ? [live] : [],
+     colour: Scene.css('--accent'), ring: Scene.css('--accent')},
   ]);
 
   // stepcheck already counts the plan's moves, so take it from there rather than
@@ -260,7 +272,7 @@ async function refreshCheck(){
 async function loadPlan3d(){
   const p = await api(`/api/plan3d?dir=${$('#p3dir').value}&z=${$('#p3z').value}`);
   if(p.error){ $('#p3info').textContent = p.error; PLAN = null; drawScene(); return; }
-  PLAN = p; FRAME = 0; await refreshCheck();
+  PLAN = p; FRAME = 0; T = 0; await refreshCheck();
 }
 async function advance(){
   if(!PLAN) return;
@@ -270,11 +282,35 @@ async function advance(){
   FRAME = FRAME >= total ? 0 : FRAME + 1;
   await refreshCheck();
 }
+/* Animate each rotation over ~520ms with an ease, then fetch the next move's rule evidence.
+   The fetch is awaited between rotations rather than during one, so the arc never stutters on
+   a round trip to the server. */
 function play(){
-  if(TIMER){ clearInterval(TIMER); TIMER = null; $('#play').textContent = 'Play'; return; }
+  if(RAF){ cancelAnimationFrame(RAF); RAF = null; $('#play').textContent = 'Play'; T = 0;
+           drawScene(); return; }
   if(!PLAN) return;
   $('#play').textContent = 'Pause';
-  TIMER = setInterval(advance, 420);
+  const DUR = 520;
+  let t0 = null, busy = false;
+  const tick = async ts => {
+    if(t0 === null) t0 = ts;
+    const raw = Math.min(1, (ts - t0) / DUR);
+    T = raw < .5 ? 2*raw*raw : 1 - Math.pow(-2*raw + 2, 2)/2;   // ease in and out
+    drawScene();
+    if(raw >= 1 && !busy){
+      busy = true;
+      const total = (CHECK && CHECK.total) || 0;
+      FRAME = FRAME >= total ? 0 : FRAME + 1;
+      await refreshCheck();
+      T = 0; t0 = null; busy = false;
+      if(FRAME === 0 && !$('#loop').checked){
+        cancelAnimationFrame(RAF); RAF = null; $('#play').textContent = 'Play'; drawScene();
+        return;
+      }
+    }
+    if(RAF !== null) RAF = requestAnimationFrame(tick);
+  };
+  RAF = requestAnimationFrame(tick);
 }
 
 // ── the meta-module lattice, flat, for whole-module journeys
