@@ -77,6 +77,48 @@ It is worth settling, because a measured bug sits next to it: a LEFT build at od
 and lands on the **wrong shape**. If LEFT is genuinely parity-independent, one of those two
 tables is describing a problem that does not exist.
 
+## Composing them: journeys across a structure
+
+`traversal.py` turns the catalogue into journeys. A meta-module travelling from one place in the
+structure to another is a shortest path over the coarse lattice weighted by the stored costs --
+nothing is re-derived, which is the whole reason for storing operations in the meta-module's own
+frame.
+
+```
+(1,0,1) -> (0,0,6) through a 7-module structure
+  6 steps, 200 rotations, 200 ticks
+  (1,0,1) -> (1,0,2)  UP     30 rot, ticks   0-30,  146 cells reserved
+  ...
+  (1,0,6) -> (0,0,6)  LEFT   50 rot, ticks 150-200, 181 cells reserved
+```
+
+The route bends to prefer vertical travel without being told to: the costs do it.
+
+**Why each step carries a reservation.** A flow or time-expanded formulation cannot let two
+movements occupy the same space at once, and a cost alone does not let it check that. So each
+step records the ticks it runs for and the cells it needs during them, placed at the meta-module
+performing it. Two journeys can then be compared directly -- a second journey across the same
+structure conflicted with the first at 96 ticks, sharing up to 27 cells at the worst of them.
+
+Moving rePoSt's ring one cell sweeps 35 cells, three and a half times the meta-module's own
+size, and the region a rotation *reads* is larger still, because legality depends on the
+occupancy within a ball of radius 3 of the mover. Two movements whose swept volumes merely fail
+to overlap can still break each other, one removing a pivot the other was about to turn around.
+`clearance` is therefore what a scheduler must keep apart; `footprint` is only what is
+physically occupied.
+
+## A local page for exploring it
+
+```powershell
+python web/server.py          # then open http://127.0.0.1:8765
+```
+
+Serves the design, the catalogue, a journey planner with conflict detection, and whatever
+VisibleSim recordings are on disk. Everything runs on this machine, with no external
+dependencies, so it works with the network off. `Derive now` re-runs the search for a single
+case live, which takes seconds rather than milliseconds -- worth watching once, to see a stored
+cost reproduced rather than trusted.
+
 ## What is not done
 
 - **Bridge (Transfer)** is not derived. Its tables hold a pipeline of *successive arrivals* at a

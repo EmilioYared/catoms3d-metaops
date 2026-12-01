@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""A local server for exploring a meta-module design and its derived operations.
+
+Serves the page beside it and a small API over the package. Everything runs on this machine --
+nothing is published anywhere, and there are no external dependencies, so it works with the
+network off.
+
+    python web/server.py            # then open http://127.0.0.1:8765
+
+Endpoints
+    /api/design              the meta-module design: cells, variants, spacing
+    /api/catalogue           the derived operations, from catalogue.json
+    /api/derive?dir=UP&z=0   derive one operation now (slow: seconds, not milliseconds)
+    /api/structure?...       a structure's meta-modules and their catoms
+    /api/traverse?...        route one meta-module across a structure, with its reservation
+    /api/recordings          the VisibleSim recordings on disk, served from /media/
+"""
+from __future__ import annotations
+
+import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HERE = Path(__file__).resolve().parent
+PKG = HERE.parent
+sys.path.insert(0, str(PKG))
+
+import operations as ops                                        # noqa: E402
+import rotation as cr                                           # noqa: E402
+import traversal as tv                                          # noqa: E402
+from metamodule import DIRECTIONS, REPOST, REPOST_ORIGIN, MetaModule   # noqa: E402
+
+#: where the recordings live, if they have been made
+MEDIA = [PKG.parent / "ilp" / "demos", PKG.parent / "ilp" / "docs"]
+
+
+def _catalogue() -> list[ops.OperationPlan]:
+    """The stored operations, rebuilt from catalogue.json rather than re-derived."""
+    f = PKG / "catalogue.json"
+    if not f.exists():
+        return []
+    out = []
+    for r in json.loads(f.read_text(encoding="utf-8")):
+        p = ops.OperationPlan(kind=r["kind"], design=r.get("design", "rePoSt"),
+                              variant=r["variant"], direction=r["direction"],
+                              z_parity=r["z_parity"], rotations=r["rotations"],
+                              proven_minimal=r["proven"], feasible=r["feasible"],
+                              reason=r.get("reason", ""),
+                              journeys=[ops.Journey([tuple(c) for c in j])
+                                        for j in r.get("journeys", [])])
+        touched = {c for j in p.journeys for c in j.path}
+        p.footprint = frozenset(touched)
+        ball = set(touched)
+        for c in touched:
+            for k in range(12):
+                ball.add(cr.neighbor_pos(c, k))
+        p.clearance = frozenset(ball)
+        out.append(p)
+    return out
+
+
+def _mm_list(q) -> list[tuple]:
+    """A structure from the query string: 'cells=0,0,0;0,0,1;1,0,0'."""
+    raw = q.get("cells", [""])[0]
+    out = []
+    for part in raw.split(";"):
+        if not part.strip():
+            continue
+        try:
+            x, y, z = (int(v) for v in part.split(","))
+            out.append((x, y, z))
+        except ValueError:
+            continue
+    return out
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=str(HERE), **kw)
+
+    def log_message(self, fmt, *args):            # quiet: the page polls while you drag
+        pass
+
+    def _json(self, payload, status=200):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):                              # noqa: N802
+        url = urlparse(self.path)
+        q = parse_qs(url.query)
+        route = url.path
+
+        if route == "/api/design":
+            d: MetaModule = REPOST
+            return self._json({
+                "name": d.name, "size": d.size, "spacing": list(d.spacing),
+                "origin": list(REPOST_ORIGIN),
+                "shapes": {k: [list(c) for c in v] for k, v in d.shapes.items()},
+                "directions": {k: list(v) for k, v in DIRECTIONS.items()},
+            })
+
+        if route == "/api/catalogue":
+            return self._json([{
+                "key": p.key, "kind": p.kind, "direction": p.direction,
+                "variant": p.variant, "z_parity": p.z_parity,
+                "rotations": p.rotations, "proven": p.proven_minimal,
+                "feasible": p.feasible, "reason": p.reason,
+                "footprint": len(p.footprint), "clearance": len(p.clearance),
+                "journeys": [[list(c) for c in j.path] for j in p.journeys],
+            } for p in _catalogue()])
+
+        if route == "/api/derive":
+            direction = q.get("dir", ["UP"])[0]
+            z = int(q.get("z", ["0"])[0])
+            kind = q.get("kind", [ops.DESTRUCT])[0]
+            if direction not in DIRECTIONS:
+                return self._json({"error": f"unknown direction {direction}"}, 400)
+            p = ops.derive(REPOST, kind, direction, z_parity=z, budget_s=120)
+            return self._json({
+                "key": p.key, "rotations": p.rotations, "proven": p.proven_minimal,
+                "feasible": p.feasible, "reason": p.reason, "seconds": round(p.seconds, 1),
+                "footprint": len(p.footprint), "clearance": len(p.clearance),
+                "journeys": [[list(c) for c in j.path] for j in p.journeys],
+            })
+
+        if route == "/api/structure":
+            cells = _mm_list(q) or [(0, 0, z) for z in range(5)] + [(1, 0, 0), (1, 0, 1)]
+            return self._json([{
+                "mm": list(m), "variant": REPOST.variant(m),
+                "seed": list(REPOST.seed_of(m, REPOST_ORIGIN)),
+                "catoms": [list(c) for c in sorted(REPOST.cells_of(m, REPOST_ORIGIN))],
+            } for m in cells])
+
+        if route == "/api/traverse":
+            cells = _mm_list(q) or [(0, 0, z) for z in range(5)] + [(1, 0, 0), (1, 0, 1)]
+            def one(key, default):
+                raw = q.get(key, [default])[0]
+                return tuple(int(v) for v in raw.split(","))
+            try:
+                start, goal = one("from", "1,0,1"), one("to", "0,0,6")
+            except ValueError:
+                return self._json({"error": "from/to must be x,y,z"}, 400)
+            t = tv.plan(REPOST, _catalogue(), cells, start, goal)
+            return self._json({
+                "feasible": t.feasible, "reason": t.reason,
+                "rotations": t.rotations, "ticks": t.ticks,
+                "steps": [{"from": list(s.frm), "to": list(s.to), "direction": s.direction,
+                           "rotations": s.rotations, "start_tick": s.start_tick,
+                           "end_tick": s.end_tick, "reserved": len(s.reads),
+                           "cells": [list(c) for c in sorted(s.cells)]}
+                          for s in t.steps],
+            })
+
+        if route == "/api/recordings":
+            found = []
+            for d in MEDIA:
+                if d.is_dir():
+                    for f in sorted(d.iterdir()):
+                        if f.suffix.lower() in (".gif", ".mp4", ".pdf"):
+                            found.append({"name": f.name, "kind": f.suffix.lstrip("."),
+                                          "size_mb": round(f.stat().st_size / 1e6, 1),
+                                          "url": f"/media/{d.name}/{f.name}"})
+            return self._json(found)
+
+        if route.startswith("/media/"):
+            rel = route[len("/media/"):]
+            for d in MEDIA:
+                cand = d / rel[len(d.name) + 1:] if rel.startswith(d.name + "/") else None
+                if cand and cand.is_file():
+                    self.path = "/" + cand.name
+                    return self._serve_file(cand)
+            return self._json({"error": "not found"}, 404)
+
+        return super().do_GET()
+
+    def _serve_file(self, path: Path):
+        types = {".gif": "image/gif", ".mp4": "video/mp4", ".pdf": "application/pdf"}
+        data = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", types.get(path.suffix.lower(), "application/octet-stream"))
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def main() -> int:
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+    n = len(_catalogue())
+    print(f"metaops server on http://127.0.0.1:{port}")
+    print(f"  catalogue: {n} stored operation(s)" if n else
+          "  catalogue: empty -- derive one from the page, or run operations.catalogue() first")
+    print("  ctrl-c to stop")
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\nstopped")

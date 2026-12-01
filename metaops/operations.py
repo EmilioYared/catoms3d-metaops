@@ -43,7 +43,7 @@ the last cell is walled in and cannot be entered. Choosing the order is what the
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 import plan
 import rotation as cr
@@ -64,7 +64,15 @@ class Journey:
 
 @dataclass
 class OperationPlan:
-    """A derived operation: what each catom does, and what it cost."""
+    """A derived operation: what each catom does, what it cost, and the space it needs.
+
+    `footprint` is the point of storing these. A structure-level planner cannot schedule two
+    operations that want the same space at the same time, so a cost alone is not enough to
+    compose with -- it needs to know the volume each one sweeps. Every cell any catom occupies
+    at any point during the operation is in the footprint, in seed-relative coordinates, so it
+    can be placed at whichever meta-module is performing the operation and compared against
+    another operation's footprint placed elsewhere.
+    """
     kind: str
     design: str
     variant: str
@@ -76,6 +84,8 @@ class OperationPlan:
     feasible: bool = True
     reason: str = ""
     seconds: float = 0.0
+    footprint: FrozenSet[Cell] = frozenset()     #: every cell touched, seed-relative
+    clearance: FrozenSet[Cell] = frozenset()     #: footprint plus the ball a rotation reads
 
     @property
     def key(self) -> str:
@@ -154,6 +164,19 @@ def derive(design: MetaModule, kind: str, direction: str, *, z_parity: int = 0,
                     for leg in t.legs]
     res.rotations = t.rotations
     res.proven_minimal = t.proven_optimal
+
+    # The swept volume, and the slightly larger volume a rotation actually READS. Legality
+    # depends on the occupancy within a ball of radius 3 of the mover, so two operations whose
+    # footprints merely fail to overlap can still interfere -- one can remove a pivot the other
+    # was about to turn around. Clearance is what a scheduler must keep apart; footprint is what
+    # is physically occupied.
+    touched = {c for j in res.journeys for c in j.path}
+    res.footprint = frozenset(touched)
+    ball = set(touched)
+    for c in touched:
+        for con in range(12):
+            ball.add(cr.neighbor_pos(c, con))
+    res.clearance = frozenset(ball)
     return res
 
 

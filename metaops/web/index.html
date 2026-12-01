@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta-module operations</title>
+<style>
+  :root{
+    --bg:#f7f9fa; --panel:#fff; --ink:#20292f; --muted:#5a6570;
+    --line:#d6dce1; --accent:#1c5d73; --warm:#9c4221; --good:#1a7f4b;
+    --up:#1c5d73; --side:#9c4221; --y:#8a6d1f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121719; --panel:#1a2124; --ink:#e7edf0; --muted:#93a1aa;
+      --line:#2b3539; --accent:#5fb3cc; --warm:#e08b5f; --good:#4fc98a;
+      --up:#5fb3cc; --side:#e08b5f; --y:#d7b55c;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#121719; --panel:#1a2124; --ink:#e7edf0; --muted:#93a1aa;
+    --line:#2b3539; --accent:#5fb3cc; --warm:#e08b5f; --good:#4fc98a;
+    --up:#5fb3cc; --side:#e08b5f; --y:#d7b55c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  header{padding:22px 16px 14px;border-bottom:1px solid var(--line)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  h1{margin:0;font-size:21px;letter-spacing:-.2px}
+  h1 small{display:block;font-weight:400;font-size:13.5px;color:var(--muted);margin-top:3px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--accent)}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 0}
+  @media (max-width:900px){ main{grid-template-columns:1fr} }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:14px}
+  .card.wide{grid-column:1/-1}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);
+     padding:5px 7px;font-size:12.5px}
+  td{padding:5px 7px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11.5px;font-weight:600}
+  .ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+  .no{background:color-mix(in srgb,var(--warm) 16%,transparent);color:var(--warm)}
+  button{font:inherit;padding:6px 13px;border:1px solid var(--line);border-radius:6px;
+         background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button:disabled{opacity:.55;cursor:default}
+  select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;
+               background:var(--panel);color:var(--ink)}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  canvas{width:100%;height:330px;display:block;border-radius:6px;
+         background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  .muted{color:var(--muted);font-size:13px}
+  .note{border-left:3px solid var(--accent);padding:9px 11px;border-radius:0 5px 5px 0;
+        background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:13.5px;margin-top:10px}
+  code{font-family:Consolas,ui-monospace,monospace;font-size:12.5px}
+  .big{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat{display:flex;gap:22px;margin:4px 0 10px}
+  .stat div small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Meta-module operations
+    <small>Derive a design's foundational operations, then compose them into journeys across a structure</small>
+  </h1>
+</div></header>
+
+<div class="wrap"><main>
+
+  <section class="card">
+    <h2>The design</h2>
+    <div id="design" class="muted">loading…</div>
+    <canvas id="shape"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--up)"></i>FRONTBACK variant</span>
+      <span><i class="sw" style="background:var(--side)"></i>BACKFRONT variant</span>
+      <span class="muted">projected along y</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Derived operations</h2>
+    <div class="row">
+      <select id="dir">
+        <option>UP</option><option>DOWN</option><option>BACK</option>
+        <option>FRONT</option><option>LEFT</option><option>RIGHT</option>
+      </select>
+      <select id="zpar"><option value="0">even z</option><option value="1">odd z</option></select>
+      <button id="derive" class="primary">Derive now</button>
+      <span id="deriving" class="muted"></span>
+    </div>
+    <table><thead><tr><th>direction</th><th>z</th><th class="num">rotations</th>
+      <th class="num">footprint</th><th>minimal</th></tr></thead>
+      <tbody id="cat"><tr><td colspan="5" class="muted">loading…</td></tr></tbody></table>
+    <div class="note">Cost is read from the stored catalogue, not recomputed.
+      <b>Derive now</b> re-runs the search for one case so you can watch it agree.</div>
+  </section>
+
+  <section class="card wide">
+    <h2>Journey across a structure</h2>
+    <div class="row">
+      <label>structure <input id="cells" size="34" value="0,0,0;0,0,1;0,0,2;0,0,3;0,0,4;1,0,0;1,0,1"></label>
+      <label>from <input id="from" size="7" value="1,0,1"></label>
+      <label>to <input id="to" size="7" value="0,0,6"></label>
+      <button id="go" class="primary">Plan</button>
+      <button id="go2">Add a second journey</button>
+    </div>
+    <div class="stat">
+      <div><span class="big" id="rot">–</span><small>rotations</small></div>
+      <div><span class="big" id="tk">–</span><small>ticks</small></div>
+      <div><span class="big" id="st">–</span><small>steps</small></div>
+      <div><span class="big" id="cf">–</span><small>conflicting ticks</small></div>
+    </div>
+    <canvas id="map"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--up)"></i>vertical step (cheapest)</span>
+      <span><i class="sw" style="background:var(--y)"></i>back / front</span>
+      <span><i class="sw" style="background:var(--side)"></i>sideways (dearest)</span>
+      <span><i class="sw" style="background:var(--muted)"></i>structure</span>
+    </div>
+    <div id="steps" class="muted"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Simulator recordings</h2>
+    <div id="rec" class="muted">loading…</div>
+  </section>
+
+</main></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = p => fetch(p).then(r => r.json());
+let DESIGN = null, A = null, B = null;
+
+function fit(cv){ const r = cv.getBoundingClientRect();
+  cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
+  const g = cv.getContext('2d'); g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  return [g, r.width, r.height];
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ── the design, projected along y so the ring reads as a shape
+function drawShape(){
+  if(!DESIGN) return;
+  const [g,W,H] = fit($('#shape'));
+  g.clearRect(0,0,W,H);
+  const names = Object.keys(DESIGN.shapes);
+  names.forEach((name,i)=>{
+    const cells = DESIGN.shapes[name];
+    const ox = W*(0.27 + 0.46*i), oy = H*0.5, s = Math.min(W,H)/9;
+    g.fillStyle = i ? css('--side') : css('--up');
+    cells.forEach(([x,,z])=>{
+      g.globalAlpha = .9;
+      g.beginPath(); g.arc(ox + x*s, oy - (z-2)*s, s*0.42, 0, 7); g.fill();
+    });
+    g.globalAlpha = 1; g.fillStyle = css('--muted'); g.font = '12px sans-serif';
+    g.textAlign = 'center'; g.fillText(name, ox, H-8);
+  });
+}
+
+// ── the meta-module lattice, the structure, and the journeys over it
+function drawMap(){
+  const [g,W,H] = fit($('#map'));
+  g.clearRect(0,0,W,H);
+  const cells = $('#cells').value.split(';').map(s=>s.split(',').map(Number)).filter(a=>a.length===3);
+  const pts = cells.concat(A? A.steps.map(s=>s.to):[], B? B.steps.map(s=>s.to):[]);
+  if(!pts.length) return;
+  const xs = pts.map(p=>p[0]), zs = pts.map(p=>p[2]);
+  const x0 = Math.min(...xs)-1, x1 = Math.max(...xs)+1;
+  const z0 = Math.min(...zs)-1, z1 = Math.max(...zs)+1;
+  const s = Math.min(W/(x1-x0+1), H/(z1-z0+1));
+  const px = x => (x-x0+0.5)*s, py = z => H-(z-z0+0.5)*s;
+
+  g.strokeStyle = css('--line'); g.lineWidth = 1;
+  for(let x=x0;x<=x1;x++){ g.beginPath(); g.moveTo(px(x),py(z0)); g.lineTo(px(x),py(z1)); g.stroke(); }
+  for(let z=z0;z<=z1;z++){ g.beginPath(); g.moveTo(px(x0),py(z)); g.lineTo(px(x1),py(z)); g.stroke(); }
+
+  g.fillStyle = css('--muted'); g.globalAlpha = .55;
+  cells.forEach(([x,,z])=>{ g.beginPath(); g.arc(px(x),py(z),s*0.3,0,7); g.fill(); });
+  g.globalAlpha = 1;
+
+  const colour = d => d==='UP'||d==='DOWN' ? css('--up')
+                    : d==='BACK'||d==='FRONT' ? css('--y') : css('--side');
+  [[A,1],[B,0.45]].forEach(([t,alpha])=>{
+    if(!t || !t.feasible) return;
+    g.globalAlpha = alpha; g.lineWidth = Math.max(3, s*0.13); g.lineCap = 'round';
+    t.steps.forEach(st=>{
+      g.strokeStyle = colour(st.direction);
+      g.beginPath(); g.moveTo(px(st.from[0]),py(st.from[2]));
+      g.lineTo(px(st.to[0]),py(st.to[2])); g.stroke();
+    });
+    const last = t.steps[t.steps.length-1];
+    if(last){ g.fillStyle = css('--good');
+      g.beginPath(); g.arc(px(last.to[0]),py(last.to[2]),s*0.17,0,7); g.fill(); }
+    g.globalAlpha = 1;
+  });
+}
+
+function showSteps(){
+  if(!A) return;
+  if(!A.feasible){ $('#steps').textContent = A.reason; return; }
+  $('#steps').innerHTML = '<table><thead><tr><th>step</th><th>direction</th>'
+    + '<th class="num">rotations</th><th class="num">ticks</th>'
+    + '<th class="num">cells reserved</th></tr></thead><tbody>'
+    + A.steps.map(s=>`<tr><td><code>${s.from.join(',')} → ${s.to.join(',')}</code></td>`
+      + `<td>${s.direction}</td><td class="num">${s.rotations}</td>`
+      + `<td class="num">${s.start_tick}–${s.end_tick}</td>`
+      + `<td class="num">${s.reserved}</td></tr>`).join('') + '</tbody></table>';
+}
+
+// two journeys want the same space when their reserved cells overlap in the same tick window
+function conflicts(a,b){
+  if(!a||!b||!a.feasible||!b.feasible) return '–';
+  let n = 0;
+  const win = t => t.steps.map(s=>[s.start_tick,s.end_tick,new Set(s.cells.map(c=>c.join(',')))]);
+  const wa = win(a), wb = win(b);
+  const upto = Math.max(a.ticks,b.ticks);
+  for(let t=0;t<upto;t++){
+    const ca = wa.filter(w=>t>=w[0]&&t<w[1]), cb = wb.filter(w=>t>=w[0]&&t<w[1]);
+    if(ca.some(x=>cb.some(y=>[...x[2]].some(c=>y[2].has(c))))) n++;
+  }
+  return n;
+}
+
+async function plan(which){
+  const qs = new URLSearchParams({cells:$('#cells').value, from:$('#from').value, to:$('#to').value});
+  const t = await api('/api/traverse?'+qs);
+  if(which==='A') A = t; else B = t;
+  if(A){ $('#rot').textContent = A.feasible? A.rotations : '–';
+         $('#tk').textContent  = A.feasible? A.ticks : '–';
+         $('#st').textContent  = A.feasible? A.steps.length : '–'; }
+  $('#cf').textContent = conflicts(A,B);
+  drawMap(); showSteps();
+}
+
+async function loadCatalogue(){
+  const cat = await api('/api/catalogue');
+  const body = $('#cat');
+  if(!cat.length){ body.innerHTML = '<tr><td colspan="5" class="muted">'
+    + 'no catalogue yet — press Derive now, or run operations.catalogue() first</td></tr>'; return; }
+  body.innerHTML = cat.map(p=>`<tr><td>${p.direction}</td><td>${p.z_parity? 'odd':'even'}</td>`
+    + `<td class="num">${p.feasible? p.rotations : '–'}</td>`
+    + `<td class="num">${p.footprint||'–'}</td>`
+    + `<td>${p.feasible? (p.proven? '<span class="tag ok">proven</span>'
+         : '<span class="tag no">not proven</span>') : '<span class="tag no">'+p.reason+'</span>'}</td></tr>`).join('');
+}
+
+async function loadRecordings(){
+  const r = await api('/api/recordings');
+  if(!r.length){ $('#rec').textContent =
+    'No recordings on disk. They are produced by the tools in ../ilp/tools.'; return; }
+  $('#rec').innerHTML = r.map(f => f.kind==='mp4'
+    ? `<figure style="margin:0 0 14px"><figcaption class="muted"><code>${f.name}</code> · ${f.size_mb} MB</figcaption>
+       <video src="${f.url}" controls preload="none" style="width:100%;max-width:760px;border-radius:6px"></video></figure>`
+    : f.kind==='gif'
+    ? `<figure style="margin:0 0 14px"><figcaption class="muted"><code>${f.name}</code> · ${f.size_mb} MB</figcaption>
+       <img src="${f.url}" loading="lazy" style="width:100%;max-width:760px;border-radius:6px"></figure>`
+    : `<p class="muted"><code>${f.name}</code> · ${f.size_mb} MB · <a href="${f.url}">open</a></p>`).join('');
+}
+
+$('#derive').onclick = async () => {
+  $('#derive').disabled = true; $('#deriving').textContent = 'searching…';
+  try{
+    const p = await api(`/api/derive?dir=${$('#dir').value}&z=${$('#zpar').value}`);
+    $('#deriving').textContent = p.feasible
+      ? `${p.rotations} rotations in ${p.seconds}s — ${p.proven? 'proven minimal':'not proven'}`
+      : p.reason;
+  } finally { $('#derive').disabled = false; }
+};
+$('#go').onclick  = () => plan('A');
+$('#go2').onclick = () => plan('B');
+addEventListener('resize', () => { drawShape(); drawMap(); });
+
+(async () => {
+  DESIGN = await api('/api/design');
+  $('#design').innerHTML = `<b>${DESIGN.name}</b> — ${DESIGN.size} catoms, `
+    + `${Object.keys(DESIGN.shapes).length} shape variants, spaced `
+    + `<code>${DESIGN.spacing.join(',')}</code> catom cells apart.`;
+  drawShape();
+  await loadCatalogue();
+  await plan('A');
+  await loadRecordings();
+})();
+</script>
+</body>
+</html>
