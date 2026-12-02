@@ -87,13 +87,13 @@
       </select>
       <span id="p3pair" style="display:none">
         <select id="p3entry">
-          <option>DOWN</option><option>UP</option><option>LEFT</option>
-          <option>RIGHT</option><option>BACK</option><option>FRONT</option>
+          <option>LEFT</option><option>RIGHT</option><option>DOWN</option>
+          <option>UP</option><option>BACK</option><option>FRONT</option>
         </select>
         →
         <select id="p3exit">
-          <option>UP</option><option>DOWN</option><option>LEFT</option>
-          <option>RIGHT</option><option>BACK</option><option>FRONT</option>
+          <option>RIGHT</option><option>LEFT</option><option>UP</option>
+          <option>DOWN</option><option>BACK</option><option>FRONT</option>
         </select>
       </span>
       <select id="p3z"><option value="0">even z</option><option value="1">odd z</option></select>
@@ -263,9 +263,16 @@ function drawScene(){
   const total = (CHECK && CHECK.total) || 0;
   $('#p3info').innerHTML = `<code>${PLAN.key}</code> — <b>${PLAN.rotations}</b> rotations`
     + (PLAN.proven ? ' <span class="tag ok">proven minimal</span>' : '')
-    + ` · move ${Math.min(FRAME+1, total)} of ${total}`;
+    + (total === 1
+        ? ' · <b>one rotation only</b> — there is a single step to take'
+        : ` · move ${Math.min(FRAME+1, total)} of ${total}`);
 
-  if(!mv){ $('#rulecheck').innerHTML = '<span class="muted">plan complete — every catom has arrived.</span>'; return; }
+  if(!mv){
+    $('#rulecheck').innerHTML = '<div class="note" style="border-left-color:var(--good)">'
+      + 'plan complete — every catom has arrived. '
+      + '<span class="muted">Step again to start over.</span></div>';
+    return;
+  }
   const usable = mv.ways.filter(w => w.usable);
   const w = usable[0];
   $('#rulecheck').innerHTML =
