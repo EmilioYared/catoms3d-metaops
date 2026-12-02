@@ -192,21 +192,33 @@ class Handler(SimpleHTTPRequestHandler):
         if route == "/api/plan3d":
             # One operation's journeys placed on the lattice, for a three-dimensional view:
             # the structure it happens in, and the cells each catom passes through in order.
-            direction = q.get("dir", ["UP"])[0]
+            kind = q.get("kind", ["relocate"])[0]
             z = int(q.get("z", ["0"])[0])
             mm = (0, 0, z)
-            cat = {(p.direction, p.z_parity): p for p in _catalogue()}
-            p = cat.get((direction, z))
+            if kind == "bridge":
+                entry, exit_ = q.get("entry", ["DOWN"])[0], q.get("exit", ["UP"])[0]
+                direction = f"{entry}2{exit_}"
+                p = {(b.direction, b.z_parity): b for b in _bridges()}.get((direction, z))
+                # A crossing happens with both neighbours in place: the material arrives from
+                # one and leaves toward the other, so they are part of the structure it moves
+                # over, not empty space it moves into.
+                env = REPOST.neighbourhood(mm, REPOST_ORIGIN, (entry, exit_))
+                tgt = REPOST.cells_of(REPOST.neighbour(mm, exit_), REPOST_ORIGIN)
+            else:
+                direction = q.get("dir", ["UP"])[0]
+                p = {(c.direction, c.z_parity): c for c in _catalogue()}.get((direction, z))
+                env = REPOST.cells_of(mm, REPOST_ORIGIN)
+                tgt = REPOST.cells_of(REPOST.neighbour(mm, direction), REPOST_ORIGIN)
             if p is None:
                 return self._json({"error": f"{direction} at z={z} is not in the catalogue"}, 404)
             seed = REPOST.seed_of(mm, REPOST_ORIGIN)
             place = lambda c: [c[0] + seed[0], c[1] + seed[1], c[2] + seed[2]]
             return self._json({
                 "key": p.key, "rotations": p.rotations, "proven": p.proven_minimal,
-                "structure": [list(c) for c in sorted(REPOST.cells_of(mm, REPOST_ORIGIN))],
-                "source": [list(c) for c in sorted(REPOST.cells_of(mm, REPOST_ORIGIN))],
-                "target": [list(c) for c in sorted(
-                    REPOST.cells_of(REPOST.neighbour(mm, direction), REPOST_ORIGIN))],
+                "kind": kind,
+                "structure": [list(c) for c in sorted(env)],
+                "source": [list(c) for c in sorted(env)],
+                "target": [list(c) for c in sorted(tgt)],
                 "journeys": [[place(c) for c in j.path] for j in p.journeys],
             })
 
@@ -215,12 +227,20 @@ class Handler(SimpleHTTPRequestHandler):
             # around, which cells that rotation needs empty, and whether the lattice agrees it
             # is legal. This is canMoveTo's own disjunction, surfaced rather than summarised --
             # the point is to be able to see that a move obeys the rule, not to be told it does.
-            direction = q.get("dir", ["UP"])[0]
+            kind = q.get("kind", ["relocate"])[0]
             z = int(q.get("z", ["0"])[0])
             step = int(q.get("step", ["0"])[0])
             mm = (0, 0, z)
-            cat = {(p.direction, p.z_parity): p for p in _catalogue()}
-            plan_ = cat.get((direction, z))
+            if kind == "bridge":
+                entry, exit_ = q.get("entry", ["DOWN"])[0], q.get("exit", ["UP"])[0]
+                plan_ = {(b.direction, b.z_parity): b
+                         for b in _bridges()}.get((f"{entry}2{exit_}", z))
+                base = set(REPOST.neighbourhood(mm, REPOST_ORIGIN, (entry, exit_)))
+            else:
+                direction = q.get("dir", ["UP"])[0]
+                plan_ = {(c.direction, c.z_parity): c
+                         for c in _catalogue()}.get((direction, z))
+                base = set(REPOST.cells_of(mm, REPOST_ORIGIN))
             if plan_ is None:
                 return self._json({"error": "not in the catalogue"}, 404)
             seed = REPOST.seed_of(mm, REPOST_ORIGIN)
@@ -239,7 +259,7 @@ class Handler(SimpleHTTPRequestHandler):
             # built into. Replaying against the full neighbourhood instead -- as a first version
             # did -- reported the arrival move of every catom as illegal, since the cells they
             # land in were shown as already occupied by a neighbour that is not there.
-            occ = set(REPOST.cells_of(mm, REPOST_ORIGIN))
+            occ = set(base)
             for i, frm, to in order[:step]:
                 occ.discard(frm)
                 occ.add(to)

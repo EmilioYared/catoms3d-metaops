@@ -77,10 +77,25 @@
   <section class="card">
     <h2>The plan, in three dimensions</h2>
     <div class="row">
+      <select id="p3kind">
+        <option value="relocate">relocation — a whole meta-module</option>
+        <option value="bridge">crossing — one catom passing through</option>
+      </select>
       <select id="p3dir">
         <option>UP</option><option>DOWN</option><option>BACK</option>
         <option>FRONT</option><option>LEFT</option><option>RIGHT</option>
       </select>
+      <span id="p3pair" style="display:none">
+        <select id="p3entry">
+          <option>DOWN</option><option>UP</option><option>LEFT</option>
+          <option>RIGHT</option><option>BACK</option><option>FRONT</option>
+        </select>
+        →
+        <select id="p3exit">
+          <option>UP</option><option>DOWN</option><option>LEFT</option>
+          <option>RIGHT</option><option>BACK</option><option>FRONT</option>
+        </select>
+      </span>
       <select id="p3z"><option value="0">even z</option><option value="1">odd z</option></select>
       <button id="play" class="primary">Play</button>
       <button id="step">Step</button>
@@ -264,13 +279,22 @@ function drawScene(){
     + `</div>`;
 }
 
+function p3query(){
+  const kind = $('#p3kind').value;
+  return kind === 'bridge'
+    ? `kind=bridge&entry=${$('#p3entry').value}&exit=${$('#p3exit').value}&z=${$('#p3z').value}`
+    : `kind=relocate&dir=${$('#p3dir').value}&z=${$('#p3z').value}`;
+}
 async function refreshCheck(){
   if(!PLAN) return;
-  CHECK = await api(`/api/stepcheck?dir=${$('#p3dir').value}&z=${$('#p3z').value}&step=${FRAME}`);
+  CHECK = await api(`/api/stepcheck?${p3query()}&step=${FRAME}`);
   drawScene();
 }
 async function loadPlan3d(){
-  const p = await api(`/api/plan3d?dir=${$('#p3dir').value}&z=${$('#p3z').value}`);
+  const bridge = $('#p3kind').value === 'bridge';
+  $('#p3pair').style.display = bridge ? '' : 'none';
+  $('#p3dir').style.display  = bridge ? 'none' : '';
+  const p = await api(`/api/plan3d?${p3query()}`);
   if(p.error){ $('#p3info').textContent = p.error; PLAN = null; drawScene(); return; }
   PLAN = p; FRAME = 0; T = 0; await refreshCheck();
 }
@@ -437,8 +461,11 @@ $('#derive').onclick = async () => {
 $('#go').onclick    = () => plan('A');
 $('#go2').onclick   = () => plan('B');
 $('#relay').onclick = doRelay;
-$('#p3dir').onchange = loadPlan3d;
-$('#p3z').onchange   = loadPlan3d;
+$('#p3kind').onchange  = loadPlan3d;
+$('#p3dir').onchange   = loadPlan3d;
+$('#p3entry').onchange = loadPlan3d;
+$('#p3exit').onchange  = loadPlan3d;
+$('#p3z').onchange     = loadPlan3d;
 $('#play').onclick  = play;
 $('#step').onclick  = advance;
 $('#reset').onclick = () => { Scene.reset(); drawScene(); };
